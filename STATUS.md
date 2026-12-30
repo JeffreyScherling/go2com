@@ -1,49 +1,50 @@
 # Status
 
-Stand: 2026-12-30, Version 0.1.0
+As of: 2026-12-30, version 0.1.0
 
-Go2Com läuft vollständig im Trockenlauf, alle 108 Tests sind erfolgreich.
-**Am echten Roboter ist der Code noch nicht getestet.**
+Go2Com works completely in the dry run, all 108 tests pass.
+**The code has not been tested on the real robot yet.**
 
-## Fertig
+## Done
 
-- Alle Befehle aus der README: Haltung, `move`, `turn`, Tempo, Strecke, Winkel,
-  Pausen, `repeat`
-- Haltungsprüfung vor dem Start: `balance stand` ist einmal nach `stand up` nötig,
-  sonst bricht das Skript ab, bevor sich etwas bewegt
-- Anhalten bei Fehlern, Strg+C, `kill` und geschlossenem Terminal (nicht bei `kill -9`)
-- Warnungen, wenn Tempo, Pause oder Bewegung begrenzt werden
-- Trockenlauf ohne Wartezeiten mit `--no-wait`
-- Beschreibung und Lizenz (`AGPL-3.0-or-later`) in `pyproject.toml`
-- Claude Code: `CLAUDE.md` (lädt diese Datei beim Start), Testregeln in
-  `.claude/rules/tests.md`, Freigabe für pytest in `.claude/settings.json`
+- All commands from the README: posture, `move`, `turn`, speed, distance, angle,
+  pauses, `repeat`
+- Posture check before the start: `balance stand` is needed once after `stand up`,
+  otherwise the script aborts before anything moves
+- Stopping on errors, Ctrl+C, `kill` and a closed terminal (not on `kill -9`)
+- Warnings when a speed, pause or movement is limited
+- Dry run without waiting times using `--no-wait`
+- Description and license (`AGPL-3.0-or-later`) in `pyproject.toml`
+- Claude Code: `CLAUDE.md` (loads this file at the start), test rules in
+  `.claude/rules/tests.md`, permission for pytest in `.claude/settings.json`
 
-## Entscheidungen
+## Decisions
 
-- `balance stand` wird nur geprüft, nie automatisch gesendet.
-- Nach `rise sit` ist kein neues `balance stand` nötig (am Roboter noch zu prüfen).
-- Lizenz „Version 3 oder später“ statt nur Version 3.
+- `balance stand` is only checked, never sent automatically.
+- No new `balance stand` is needed after `rise sit` (still to be verified on the robot).
+- License "version 3 or later" instead of version 3 only.
+- `.md` files are in English; program output, code comments and commit messages in German.
 
-## Offen
+## Open
 
-1. **Erster Test am echten Roboter** (siehe unten)
-2. Interaktiver Modus. `run()` legt den Interpreter bei jedem Aufruf neu an; Tempo,
-   Strecke, Winkel, Pause und Haltung müssten zwischen Eingaben erhalten bleiben.
-3. `slow` setzt 0.3 m/s und entspricht damit dem Standardtempo
-4. README: Demo und Befehle stehen mehrfach darin, in der Struktur fehlt `tests/`
+1. **First test on the real robot** (see below)
+2. Interactive mode. `run()` creates a new interpreter on every call; speed,
+   distance, angle, pause and posture would have to persist between inputs.
+3. `slow` sets 0.3 m/s, which is the same as the default speed
+4. README: demo and commands appear several times, `tests/` is missing from the
+   structure
 
-## Bekannte Grenzen
+## Known Limitations
 
-- Lehnt der Roboter `Move` ab, merkt das Programm es nicht, weil das SDK keine
-  Antwort abwartet.
-- Strecken und Winkel sind nur ungefähr (Tempo mal Zeit, ohne Rückmeldung).
-- Die tatsächliche Haltung des Roboters wird nicht ausgelesen, geprüft wird nur
-  das Skript.
+- If the robot rejects `Move`, the program does not notice, because the SDK does not
+  wait for a reply.
+- Distances and angles are only approximate (speed times time, without feedback).
+- The actual posture of the robot is not read, only the script is checked.
 
-## Test am Roboter
+## Robot Test
 
-Zu klären: Läuft der Go2 nach `rise sit` ohne neues `balance stand`? Genug freie
-Fläche lassen und das Skript zuerst mit `--no-wait` prüfen.
+To find out: does the Go2 walk after `rise sit` without another `balance stand`?
+Leave enough free space and check the script with `--no-wait` first.
 
 ```
 set delay 1 s
@@ -55,5 +56,5 @@ move forward 0.3 m
 lay down
 ```
 
-Bleibt er bei `move forward` stehen, muss `PostureCheck` nach `rise sit` wieder
-`balance stand` verlangen.
+If it does not move on `move forward`, `PostureCheck` must require `balance stand`
+again after `rise sit`.

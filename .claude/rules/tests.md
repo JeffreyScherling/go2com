@@ -4,37 +4,37 @@ paths:
   - "src/go2com/**"
 ---
 
-# Testregeln
+# Test Rules
 
-## Sicherheit
+## Safety
 
-- Tests bewegen nie einen echten Roboter. Die Fixtures `client` (falsches SDK) und `clock` (simulierte Uhr) in `tests/conftest.py` gelten automatisch und bleiben `autouse`.
-- `--interface` in Tests nur mit erfundenen Namen wie `test` und dem falschen SDK verwenden.
-- Tests warten nie wirklich. Zeiten über `clock.now` prüfen, nicht mit echtem `time.sleep`.
+- Tests never move a real robot. The fixtures `client` (fake SDK) and `clock` (simulated clock) in `tests/conftest.py` apply automatically and stay `autouse`.
+- In tests, use `--interface` only with made-up names such as `test` and the fake SDK.
+- Tests never really wait. Check times via `clock.now`, not with a real `time.sleep`.
 
-## Aufbau
+## Structure
 
-- `tests/test_interpreter.py`: Sprache und Ablauf, Skripte direkt mit `run(script, go2)` ausführen.
-- `tests/test_cli.py`: Kommandozeile, Ausgaben, Exit-Codes und Signale über die Fixture `cli`.
-- Gleichartige Fälle mit `pytest.mark.parametrize` zusammenfassen.
-- Geprüft wird, was beim Roboter ankommt (`client.calls`, `client.names`), nicht der innere Zustand des Interpreters.
+- `tests/test_interpreter.py`: language and execution, run scripts directly with `run(script, go2)`.
+- `tests/test_cli.py`: command line, output, exit codes and signals via the `cli` fixture.
+- Combine similar cases with `pytest.mark.parametrize`.
+- Check what reaches the robot (`client.calls`, `client.names`), not the internal state of the interpreter.
 
-## Was getestet sein muss
+## What Must Be Tested
 
-- Neuer Befehl: der ausgelöste SDK-Aufruf und das Verhalten bei einem Fehlercode (`client.codes`). Neue SDK-Methoden auch in `FakeSportClient` ergänzen.
-- Neue Bewegung: Richtung, Dauer, Begrenzung mit Warnung und `StopMove` am Ende.
-- Abbruch (Fehler, Strg+C, SIGTERM, SIGHUP): Der letzte Aufruf ist `StopMove`, danach folgt kein weiterer Befehl. Signale mit `clock.interrupt_at` und `clock.signal` auslösen.
-- Abgelehnte Skripte (Syntax, Haltung): `client.calls == []`, es darf sich noch nichts bewegt haben.
-- Änderungen an `PostureCheck`: erlaubte und verbotene Abläufe, auch innerhalb von `repeat`.
-- Grenzwerte: Die Grenze selbst warnt nicht, erst Werte darüber oder darunter.
+- New command: the SDK call it triggers and the behavior on an error code (`client.codes`). Add new SDK methods to `FakeSportClient` as well.
+- New movement: direction, duration, limiting with a warning, and `StopMove` at the end.
+- Abort (error, Ctrl+C, SIGTERM, SIGHUP): the last call is `StopMove`, no further command follows. Trigger signals with `clock.interrupt_at` and `clock.signal`.
+- Rejected scripts (syntax, posture): `client.calls == []`, nothing may have moved yet.
+- Changes to `PostureCheck`: allowed and forbidden sequences, including inside `repeat`.
+- Limits: the limit itself does not warn, only values above or below it.
 
-## Stolperfallen
+## Pitfalls
 
-- `move` und `turn` brauchen im Testskript vorher `balance stand`. Das dauert am simulierten Roboter 1 s und zählt bei Zeiten und `interrupt_at` mit.
-- Bewegungen enden im 0,1-s-Raster, Dauer daher mit `pytest.approx(..., abs=0.11)` prüfen.
-- `main()` setzt Signalhandler. `restore_signals` stellt sie nach jedem Test wieder her.
+- In test scripts, `move` and `turn` need a preceding `balance stand`. On the simulated robot it takes 1 s and counts towards times and `interrupt_at`.
+- Movements end on a 0.1 s grid, so check durations with `pytest.approx(..., abs=0.11)`.
+- `main()` installs signal handlers. `restore_signals` restores them after every test.
 
-## Vor dem Abschluss
+## Before Finishing
 
-- `uv run pytest` ausführen, alle Tests müssen durchlaufen.
-- Bei Änderungen an Sprache oder Ausgabe zusätzlich `uv run go2com demo.go2 --no-wait` ansehen.
+- Run `uv run pytest`, all tests must pass.
+- For changes to the language or the output, also look at `uv run go2com demo.go2 --no-wait`.

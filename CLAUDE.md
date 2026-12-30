@@ -2,56 +2,56 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Go2Com ist eine kleine Kommandosprache (DSL) für den Roboter Unitree Go2, geschrieben mit Lark, verwaltet mit uv.
-Ausgaben, Kommentare und Commit-Texte sind deutsch, die Befehle der Sprache englisch.
+Go2Com is a small command language (DSL) for the Unitree Go2 robot, written with Lark, managed with uv.
+Program output, code comments and commit messages are in German, the commands of the language and `.md` files in English.
 
-## Aktueller Stand
+## Current Status
 
 @STATUS.md
 
-`STATUS.md` wird hier bei jedem Start mitgeladen. Nach Änderungen, die Fertiges, Offenes, bekannte Grenzen oder Entscheidungen betreffen, `STATUS.md` im selben Commit anpassen: kurz halten, Erledigtes aus „Offen“ entfernen, Datum aktualisieren. Den Verlauf zeigt `git log`.
+`STATUS.md` is loaded here at every start. After changes that affect what is done, open, decided or a known limitation, update `STATUS.md` in the same commit: keep it short, remove finished items from "Open", update the date. `git log` shows the history.
 
-## Befehle
+## Commands
 
 ```bash
-uv run go2com demo.go2 --no-wait            # Trockenlauf, sofort fertig
-uv run go2com demo.go2                      # Trockenlauf in Echtzeit (ca. 23 s)
-uv run pytest                               # alle Tests
-uv run pytest tests/test_interpreter.py::test_nested_repeat   # einzelner Test
-uv run pytest -k posture                    # Tests nach Namen
-uv build                                    # Paket bauen
+uv run go2com demo.go2 --no-wait            # dry run, finishes immediately
+uv run go2com demo.go2                      # dry run in real time (about 23 s)
+uv run pytest                               # all tests
+uv run pytest tests/test_interpreter.py::test_nested_repeat   # single test
+uv run pytest -k posture                    # tests by name
+uv build                                    # build the package
 ```
 
-`--interface <Netzwerkkarte>` bewegt den echten Roboter: nur auf ausdrücklichen Wunsch ausführen.
-Ein Linter ist nicht eingerichtet.
+`--interface <network interface>` moves the real robot: run it only when explicitly asked to.
+No linter is set up.
 
-## Ablauf eines Skripts
+## How a Script Runs
 
-`main()` (`__init__.py`) → `run()` (`interpreter.py`) → Roboterklasse (`robot.py`)
+`main()` (`__init__.py`) → `run()` (`interpreter.py`) → robot class (`robot.py`)
 
-1. `run()` parst das ganze Skript (`grammar.lark`, LALR). Die Aliasse der Grammatik (`-> stand_up`) sind die Methodennamen in den Lark-`Interpreter`-Klassen.
-2. `PostureCheck` läuft über den Baum, bevor sich etwas bewegt, und wirft `ScriptError`, wenn vor `move`/`turn` ein Haltungsbefehl fehlt.
-3. `Go2Interpreter` führt aus, begrenzt Tempo und Dauer (Konstanten oben in der Datei) und ruft `DryRunRobot` oder `Go2Robot` auf. Beide haben dieselben Methoden.
+1. `run()` parses the whole script (`grammar.lark`, LALR). The grammar aliases (`-> stand_up`) are the method names in the Lark `Interpreter` classes.
+2. `PostureCheck` walks the tree before anything moves and raises `ScriptError` if a posture command is missing before `move`/`turn`.
+3. `Go2Interpreter` executes, limits speed and duration (constants at the top of the file) and calls `DryRunRobot` or `Go2Robot`. Both have the same methods.
 
-Zusammenhänge, die man leicht übersieht:
+Easy to miss:
 
-- **Anhalten:** `_drive()` stoppt nur nach einer vollständigen Bewegung. Bei jedem Abbruch stoppt `run()` über `except BaseException`. Strg+C (`KeyboardInterrupt`) sowie SIGTERM und SIGHUP (`SystemExit` aus `_terminate`) verlassen sich darauf.
-- **`Move` ist ein SDK-Aufruf ohne Antwort:** Lehnt der Roboter ihn ab, bleibt das unbemerkt. Deshalb gibt es `PostureCheck`.
-- **`balance stand`** ist einmal nach `stand up` nötig und gilt auch nach `sit down`/`rise sit` weiter, bis `lay down` oder ein neues `stand up` kommt. Es wird nur geprüft, nie automatisch gesendet.
-- **Zeit:** Im `Go2Interpreter` immer `self.clock` statt `time` verwenden, sonst wirkt `--no-wait` (`SimulatedClock`) nicht.
-- **SDK-Import** nur in `Go2Robot.__init__`, damit der Trockenlauf ohne SDK auskommt.
+- **Stopping:** `_drive()` only stops after a completed movement. On any abort, `run()` stops the robot via `except BaseException`. Ctrl+C (`KeyboardInterrupt`) as well as SIGTERM and SIGHUP (`SystemExit` from `_terminate`) rely on this.
+- **`Move` is an SDK call without a reply:** if the robot rejects it, this goes unnoticed. That is why `PostureCheck` exists.
+- **`balance stand`** is needed once after `stand up` and stays valid after `sit down`/`rise sit`, until `lay down` or another `stand up`. It is only checked, never sent automatically.
+- **Time:** in `Go2Interpreter` always use `self.clock` instead of `time`, otherwise `--no-wait` (`SimulatedClock`) has no effect.
+- **SDK import** only in `Go2Robot.__init__`, so that the dry run works without the SDK.
 
-## Regeln
+## Rules
 
-- Ein Go2Com-Befehl löst höchstens einen Go2-Befehl aus. Ausnahme: `move` und `turn` enden mit `StopMove`.
-- Tempo- und Dauerlimits beibehalten, Begrenzungen als Warnung ausgeben. Keine Sprünge oder Saltos ohne Rückfrage.
-- Neue Befehle in Grammatik, `Go2Interpreter` und bei Bedarf in beiden Roboterklassen ergänzen; ändern sie die Haltung, auch in `PostureCheck`. Dazu `FakeSportClient` und die Befehlstabellen der README anpassen und im Trockenlauf testen.
-- Am echten Roboter ist der Code noch nicht getestet, auch nicht, ob er nach `rise sit` ohne neues `balance stand` läuft.
+- One Go2Com command triggers at most one Go2 command. Exception: `move` and `turn` end with `StopMove`.
+- Keep the speed and duration limits and report limiting as a warning. No jumps or flips without asking first.
+- Add new commands to the grammar, `Go2Interpreter` and, if needed, both robot classes; if they change the posture, also to `PostureCheck`. Update `FakeSportClient` and the command tables in the README as well, and test in a dry run.
+- The code has not been tested on the real robot yet, including whether it walks after `rise sit` without another `balance stand`.
 
 ## Tests
 
-Uhr und SDK sind in jedem Test automatisch ersetzt, Tests bewegen nie einen Roboter. Die Testregeln stehen in `.claude/rules/tests.md`.
+The clock and the SDK are replaced automatically in every test, tests never move a robot. The test rules are in `.claude/rules/tests.md`.
 
-## Abhängigkeiten
+## Dependencies
 
-- Die `override-dependencies` in `pyproject.toml` sind Absicht: Für das vom SDK verlangte cyclonedds 0.10.2 gibt es keine Wheels für Python 3.12, und numpy/opencv brauchen nur die SDK-Beispiele.
+- The `override-dependencies` in `pyproject.toml` are intentional: there are no Python 3.12 wheels for cyclonedds 0.10.2, which the SDK requires, and only the SDK examples need numpy/opencv.

@@ -1,84 +1,82 @@
 # Go2Com
 
-Kleine Kommandosprache (DSL) zur Steuerung des Unitree Go2,
-geschrieben in Python mit Lark, verwaltet mit uv.
+A small command language (DSL) for controlling the Unitree Go2,
+written in Python with Lark, managed with uv.
 
 ## Todo
-- interactive modus
+- interactive mode
 
-## Start
+## Getting Started
 
-    uv run go2com demo.go2                        # Trockenlauf
-    uv run go2com demo.go2 --no-wait              # Trockenlauf ohne Wartezeiten
-    uv run go2com demo.go2 --interface enp3s0     # echter Roboter
+    uv run go2com demo.go2                        # dry run
+    uv run go2com demo.go2 --no-wait              # dry run without waiting times
+    uv run go2com demo.go2 --interface enp3s0     # real robot
 
-Das SDK (`unitree_sdk2_python`) installiert uv automatisch mit, dafür wird `git`
-benötigt. `enp3s0` durch die Netzwerkkarte ersetzen, an der der Go2 hängt
-(anzeigen mit `ip addr`). Ist kein Roboter erreichbar, bricht das Programm nach
-etwa 20 s mit Code 3102 ab.
+uv installs the SDK (`unitree_sdk2_python`) automatically, which requires `git`.
+Replace `enp3s0` with the network interface the Go2 is connected to (list them
+with `ip addr`). If no robot can be reached, the program aborts with code 3102
+after about 20 s.
 
 ## Tests
 
     uv run pytest
 
-Die Tests nutzen eine simulierte Uhr und ein nachgebautes SDK, sie bewegen nie
-einen echten Roboter.
+The tests use a simulated clock and a fake SDK, they never move a real robot.
 
-## Befehle
+## Commands
 
-| Befehl | Wirkung |
+| Command | Effect |
 |---|---|
-| `stand up`, `sit down`, `lay down` | Körperhaltung |
-| `balance stand` | Bedingung für `move` und `turn`, einmal nach `stand up` |
-| `rise sit` | aus dem Sitzen aufstehen |
-| `move forward` | auch `backward`, `left`, `right`; ohne Angabe gilt `set distance` |
-| `turn left` | auch `right`; ohne Angabe gilt `set angle`, sonst z. B. `turn left 45 deg` |
-| `set speed 0.3` | Tempo in m/s (0.1 bis 0.5) |
-| `set distance 1 m` | Standardstrecke setzen (fährt nicht los) |
-| `set angle 90 deg` | Standarddrehwinkel setzen (dreht nicht) |
-| `set delay 1 s` | automatische Pause nach jedem Roboterbefehl |
-| `slow`, `fast` | Tempo 0.3 bzw. 0.4 m/s |
-| `slower`, `faster` | Tempo um 0.1 m/s ändern |
-| `stop`, `hello` | anhalten, grüßen |
-| `delay 1s` | einmalige zusätzliche Pause (`wait 1s` tut dasselbe) |
-| `repeat 3 { ... }` | wiederholen |
+| `stand up`, `sit down`, `lay down` | posture |
+| `balance stand` | required for `move` and `turn`, once after `stand up` |
+| `rise sit` | get up from sitting |
+| `move forward` | also `backward`, `left`, `right`; without a value, `set distance` applies |
+| `turn left` | also `right`; without a value, `set angle` applies, otherwise e.g. `turn left 45 deg` |
+| `set speed 0.3` | speed in m/s (0.1 to 0.5) |
+| `set distance 1 m` | set the default distance (does not start moving) |
+| `set angle 90 deg` | set the default turning angle (does not turn) |
+| `set delay 1 s` | automatic pause after every robot command |
+| `slow`, `fast` | speed 0.3 or 0.4 m/s |
+| `slower`, `faster` | change the speed by 0.1 m/s |
+| `stop`, `hello` | stop, greet |
+| `delay 1s` | single additional pause (`wait 1s` does the same) |
+| `repeat 3 { ... }` | repeat |
 
-Standard: Tempo 0.3 m/s, Strecke 1 m, Winkel 90 Grad, keine Pause. Strecken sind ungefähr (Tempo mal Zeit),
-pro Bewegung höchstens 10 s. Auch Drehwinkel sind ungefähr, maximal etwa 286 Grad
-pro Befehl. Wird ein Tempo, eine Pause oder eine Bewegung begrenzt, erscheint eine
-Warnung.
+Defaults: speed 0.3 m/s, distance 1 m, angle 90 degrees, no pause. Distances are
+approximate (speed times time), with at most 10 s per movement. Turning angles are
+approximate as well, at most about 286 degrees per command. A warning is shown
+whenever a speed, a pause or a movement is limited.
 
-`balance stand` ist Bedingung für jedes `move` und `turn`, auch am Skriptanfang.
-Nach `stand up` ist es nur einmal nötig und gilt für alle folgenden Bewegungen, auch
-nach `sit down` und `rise sit`. Erst nach `lay down` oder einem neuen `stand up`
-ist es wieder nötig. Das ganze Skript wird vor dem Start geprüft; fehlt etwas, bricht
-das Programm ab, bevor sich etwas bewegt.
+`balance stand` is required for every `move` and `turn`, even at the start of a
+script. After `stand up` it is needed only once and applies to all following
+movements, even after `sit down` and `rise sit`. It is needed again only after
+`lay down` or another `stand up`. The whole script is checked before it starts; if
+something is missing, the program aborts before anything moves.
 
-Strg+C, `kill` und das Schließen des Terminals halten den Roboter an
-(`kill -9` nicht).
+Ctrl+C, `kill` and closing the terminal stop the robot (`kill -9` does not).
 
-## Kontext für KI-Assistenten
+## Context for AI Assistants
 
-Aufbau (in `src/go2com/`):
-- `grammar.lark`: Grammatik (LALR-Parser)
-- `interpreter.py`: Lark-`Interpreter`, begrenzt Tempo und Dauer;
-  `PostureCheck` prüft vorab die Körperhaltung
-- `robot.py`: `DryRunRobot` (nur Ausgabe) und `Go2Robot`
-  (`SportClient` aus `unitree_sdk2_python`)
-- `__init__.py`: Kommandozeile (`main`), ohne `--interface` nur Trockenlauf
+Layout (in `src/go2com/`):
+- `grammar.lark`: grammar (LALR parser)
+- `interpreter.py`: Lark `Interpreter`, limits speed and duration;
+  `PostureCheck` checks the posture in advance
+- `robot.py`: `DryRunRobot` (output only) and `Go2Robot`
+  (`SportClient` from `unitree_sdk2_python`)
+- `__init__.py`: command line (`main`), dry run only without `--interface`
 
-`demo.go2` im Projektordner ist das Beispielskript.
+`demo.go2` in the project folder is the example script.
 
-Regeln:
-- Befehle sind englisch, Skripte enden auf `.go2`.
-- Vorerst keine Befehlskombinationen: Ein Go2Com-Befehl löst höchstens
-  einen Go2-Befehl aus. Ausnahme: `move` und `turn` enden mit `StopMove`.
-- Sicherheit zuerst: Tempo- und Dauerlimits beibehalten, nach jeder
-  Bewegung `StopMove`, keine Sprünge oder Saltos ohne Rückfrage.
-- Neue Befehle in Grammatik, Interpreter und bei Bedarf in beiden
-  Roboterklassen ergänzen und im Trockenlauf testen.
-- Am echten Roboter ist der Code noch nicht getestet.
-- In Skripten die Pause einmal am Anfang mit `set delay 1 s` festlegen.
+Rules:
+- Commands are in English, scripts end in `.go2`.
+- No command combinations for now: one Go2Com command triggers at most one Go2
+  command. Exception: `move` and `turn` end with `StopMove`.
+- Safety first: keep the speed and duration limits, `StopMove` after every
+  movement, no jumps or flips without asking first.
+- Add new commands to the grammar, the interpreter and, if needed, both robot
+  classes, and test them in a dry run.
+- The code has not been tested on the real robot yet.
+- In scripts, set the pause once at the beginning with `set delay 1 s`.
 
 ## Project Name: Go2Com
 A lark language project, to define a command language for the Go2 python-bridge commands interface.
@@ -117,7 +115,7 @@ Delay 1s -> no Go2 command (pause)
 
 ## Command Table
 
-| Go2Com-Befehl | Go2-EDU-Befehl (`SportClient`) |
+| Go2Com command | Go2 EDU command (`SportClient`) |
 |---|---|
 | `stand up` | `StandUp()` |
 | `balance stand` | `BalanceStand()` |
@@ -132,19 +130,19 @@ Delay 1s -> no Go2 command (pause)
 | `move right` | `Move(0, -v, 0)` |
 | `turn left` | `Move(0, 0, 0.5)` |
 | `turn right` | `Move(0, 0, -0.5)` |
-| `set speed 0.3` | kein Roboterbefehl, setzt `v = 0.3` |
-| `slow` / `fast` | kein Roboterbefehl, `v = 0.3` / `v = 0.4` |
-| `slower` / `faster` | kein Roboterbefehl, `v - 0.1` / `v + 0.1` |
-| `set distance 1 m` | kein Roboterbefehl, setzt die Standardstrecke |
-| `set angle 90 deg` | kein Roboterbefehl, setzt den Standardwinkel |
-| `set delay 1 s` | kein Roboterbefehl, setzt die Pause |
-| `delay 1s` / `wait 1s` | kein Roboterbefehl, Pause |
-| `repeat 3 { ... }` | kein Roboterbefehl, Schleife |
+| `set speed 0.3` | no robot command, sets `v = 0.3` |
+| `slow` / `fast` | no robot command, `v = 0.3` / `v = 0.4` |
+| `slower` / `faster` | no robot command, `v - 0.1` / `v + 0.1` |
+| `set distance 1 m` | no robot command, sets the default distance |
+| `set angle 90 deg` | no robot command, sets the default angle |
+| `set delay 1 s` | no robot command, sets the pause |
+| `delay 1s` / `wait 1s` | no robot command, pause |
+| `repeat 3 { ... }` | no robot command, loop |
 
-`v` ist das aktuelle Tempo in m/s (Standard 0.3). `Move` wird alle 0.1 s neu
-gesendet, bis die Zeit um ist, danach folgt `StopMove()`. Bei `move` ergibt sich
-die Zeit aus Strecke geteilt durch Tempo, bei `turn` aus dem Winkel bei
-0.5 rad/s, jeweils höchstens 10 s.
+`v` is the current speed in m/s (default 0.3). `Move` is resent every 0.1 s until
+the time is up, followed by `StopMove()`. For `move` the time is the distance
+divided by the speed, for `turn` it follows from the angle at 0.5 rad/s, at most
+10 s in each case.
 
 ## Demo
 - balance stand is necessary, to unlock the motors!
@@ -153,7 +151,7 @@ set distance 1 m
 set delay 1 s
 set angle 90 deg
 stand up
-balance stand         # vor dem Laufen nötig
+balance stand         # required before walking
 move forward
 move backward
 turn left
@@ -172,7 +170,7 @@ lay down
 
     xclip -selection clipboard README.md
 
-## Lizenz
+## License
 
-GNU Affero General Public License, Version 3 oder jede spätere Version
-(`AGPL-3.0-or-later`), siehe `LICENSE`.
+GNU Affero General Public License, version 3 or any later version
+(`AGPL-3.0-or-later`), see `LICENSE`.
