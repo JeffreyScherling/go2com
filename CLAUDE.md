@@ -55,4 +55,5 @@ Uhr und SDK sind in jedem Test automatisch ersetzt, Tests bewegen nie einen Robo
 ## Abhängigkeiten und Git
 
 - Die `override-dependencies` in `pyproject.toml` sind Absicht: Für das vom SDK verlangte cyclonedds 0.10.2 gibt es keine Wheels für Python 3.12, und numpy/opencv brauchen nur die SDK-Beispiele.
-- `.git-update` nicht ändern oder ausführen: Es committet alles und pusht mit Force auf `backup` und `origin`.
+- Normal auf `backup` und `origin` pushen, nie mit Force.
+- Die Zeitstempel-Datei `T-…` im Projektordner nie entfernen, auch wenn sie leer ist.
