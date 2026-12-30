@@ -9,6 +9,7 @@ from .interpreter import ScriptError, SimulatedClock, run
 from .robot import DryRunRobot, Go2Robot, RobotError
 
 
+EXTENSION = ".go2"
 STOP_SIGNALS = (signal.SIGTERM, signal.SIGHUP)  # kill, Terminal geschlossen
 
 
@@ -20,7 +21,7 @@ def _terminate(signum, frame):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("script")
+    ap.add_argument("script", help=f"Skript, die Endung {EXTENSION} kann entfallen")
     ap.add_argument("--interface", help="z. B. enp3s0; ohne Angabe nur Trockenlauf")
     ap.add_argument("--no-wait", action="store_true",
                     help="Trockenlauf ohne Wartezeiten")
@@ -33,7 +34,8 @@ def main():
             signal.signal(s, _terminate)
 
     try:
-        source = Path(args.script).read_text(encoding="utf-8")
+        path = args.script.removesuffix(EXTENSION) + EXTENSION
+        source = Path(path).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as e:
         print(f"Skript nicht lesbar: {e}", file=sys.stderr)
         return 1

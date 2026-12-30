@@ -5,9 +5,11 @@ written in Python with Lark, managed with uv.
 
 ## Getting Started
 
-    uv run go2com demo.go2                        # dry run
-    uv run go2com demo.go2 --no-wait              # dry run without waiting times
-    uv run go2com demo.go2 --interface enp3s0     # real robot
+    uv run go2com demo                            # dry run
+    uv run go2com demo --no-wait                  # dry run without waiting times
+    uv run go2com demo --interface enp3s0         # real robot
+
+Script files must end in `.go2`, on the command line the extension can be left out.
 
 uv installs the SDK (`unitree_sdk2_python`) automatically, which requires `git`.
 Replace `enp3s0` with the network interface the Go2 is connected to (list them

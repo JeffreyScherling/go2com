@@ -64,8 +64,8 @@ changed, e.g. `set slow_speed 0.15` or `set slow_turn 10`.
 
 | Command | Effect |
 |---|---|
-| `uv run go2com demo.go2` | dry run in real time |
-| `uv run go2com demo.go2 --no-wait` | dry run without waiting times |
-| `uv run go2com demo.go2 --interface enp3s0` | run on the real robot |
+| `uv run go2com demo` | dry run in real time |
+| `uv run go2com demo --no-wait` | dry run without waiting times |
+| `uv run go2com demo --interface enp3s0` | run on the real robot |
 | `uv run pytest` | run all tests |
 | `uv build` | build the package |

@@ -14,8 +14,8 @@ Program output, code comments and commit messages are in German, the commands of
 ## Commands
 
 ```bash
-uv run go2com demo.go2 --no-wait            # dry run, finishes immediately
-uv run go2com demo.go2                      # dry run in real time (about 24 s)
+uv run go2com demo --no-wait                # dry run, finishes immediately
+uv run go2com demo                          # dry run in real time (about 24 s)
 uv run pytest                               # all tests
 uv run pytest tests/test_interpreter.py::test_nested_repeat   # single test
 uv run pytest -k posture                    # tests by name

@@ -114,6 +114,26 @@ def test_wrong_posture(cli, client, capsys):
     assert client.calls == []
 
 
+@pytest.mark.parametrize("name", ["test", "test.go2", "./test", "lauf.v2", "lauf.v2.go2"])
+def test_extension_is_optional(monkeypatch, tmp_path, capsys, name):
+    monkeypatch.chdir(tmp_path)
+    for file in ("test.go2", "lauf.v2.go2"):
+        (tmp_path / file).write_text("hello")
+    monkeypatch.setattr(sys, "argv", ["go2com", name])
+    assert main() == 0
+    assert capsys.readouterr().out == "Hello\n"
+
+
+def test_script_must_end_in_go2(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "test").write_text("hello")  # nur test.go2 zählt
+    monkeypatch.setattr(sys, "argv", ["go2com", "test"])
+    assert main() == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "test.go2" in captured.err
+
+
 def test_missing_file(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(sys, "argv", ["go2com", str(tmp_path / "fehlt.go2")])
     assert main() == 1
