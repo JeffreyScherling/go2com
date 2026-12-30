@@ -8,17 +8,20 @@ start: statement*
           | "stop"i                         -> stop
           | "hello"i                        -> hello
           | "set"i "speed"i NUMBER          -> set_speed
-          | "set"i "speed"i "slow"i [NUMBER] -> slow
-          | "set"i "speed"i "normal"i [NUMBER] -> normal
-          | "set"i "speed"i "fast"i [NUMBER] -> fast
-          | "set"i "speed"i "min"i [NUMBER] -> min_speed
-          | "set"i "speed"i "max"i [NUMBER] -> max_speed
           | "set"i "speed"i "slower"i       -> slower
           | "set"i "speed"i "faster"i       -> faster
           | "set"i "speed"i "step"i NUMBER  -> speed_step
           | "set"i "turn"i "speed"i NUMBER _deg_per_s -> set_turn_speed
-          | "set"i "turn"i "speed"i "min"i [NUMBER _deg_per_s] -> min_turn_speed
-          | "set"i "turn"i "speed"i "max"i [NUMBER _deg_per_s] -> max_turn_speed
+          | "set"i "min_speed"i [NUMBER] -> min_speed
+          | "set"i "slow_speed"i [NUMBER] -> slow_speed
+          | "set"i "normal_speed"i [NUMBER] -> normal_speed
+          | "set"i "fast_speed"i [NUMBER] -> fast_speed
+          | "set"i "max_speed"i [NUMBER] -> max_speed
+          | "set"i "min_turn"i [NUMBER _deg_per_s] -> min_turn
+          | "set"i "slow_turn"i [NUMBER _deg_per_s] -> slow_turn
+          | "set"i "normal_turn"i [NUMBER _deg_per_s] -> normal_turn
+          | "set"i "fast_turn"i [NUMBER _deg_per_s] -> fast_turn
+          | "set"i "max_turn"i [NUMBER _deg_per_s] -> max_turn
           | "show"i "speed"i                -> show_speed
           | "set"i "distance"i NUMBER "m"i  -> set_distance
           | "set"i "delay"i NUMBER "s"i     -> set_delay

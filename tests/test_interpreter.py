@@ -43,12 +43,12 @@ def test_motion_direction_and_final_stop(go2, client, command, velocity):
     ("set speed 0.254", 0.25),  # auf zwei Stellen gerundet
     ("set speed 9", 0.4),
     ("set speed 0", 0.1),
-    ("set speed fast set speed normal", 0.3),
-    ("set speed slow SET Speed Normal", 0.3),
-    ("set speed slow", 0.2),
-    ("set speed fast", 0.4),
-    ("set speed min", 0.1),
-    ("set speed MAX", 0.4),
+    ("set fast_speed set normal_speed", 0.3),
+    ("set slow_speed SET Normal_Speed", 0.3),
+    ("set slow_speed", 0.2),
+    ("set fast_speed", 0.4),
+    ("set min_speed", 0.1),
+    ("set MAX_speed", 0.4),
     ("set speed faster", 0.4),
     ("set speed slower", 0.2),
     ("set speed faster " * 4, 0.4),
@@ -108,22 +108,22 @@ def test_pauses(go2, clock, script, seconds):
     ("set speed 0.1\nset speed slower",
      "Zeile 2 falsch konfiguriert: Tempo 0 m/s liegt nicht zwischen "
      "min. 0.1 und max. 0.4 m/s. Es gilt 0.1 m/s."),
-    ("set speed max 0.8\nset speed 1",
+    ("set max_speed 0.8\nset speed 1",
      "Zeile 2 falsch konfiguriert: Tempo 1 m/s liegt nicht zwischen "
      "min. 0.1 und max. 0.8 m/s. Es gilt 0.8 m/s."),
-    ("set speed fast 0.7",
+    ("set fast_speed 0.7",
      "Zeile 1 falsch konfiguriert: Tempo 0.7 m/s liegt nicht zwischen "
      "min. 0.1 und max. 0.4 m/s. Es gilt 0.4 m/s."),
     ("set turn speed 100 deg/s",
      "Zeile 1 falsch konfiguriert: Drehtempo 100 Grad/s liegt nicht zwischen "
      "min. 10 und max. 60 Grad/s. Es gilt 60 Grad/s."),
-    ("set speed max 0.2",
+    ("set max_speed 0.2",
      "Zeile 1 falsch konfiguriert: Tempo 0.3 m/s liegt nicht zwischen "
      "min. 0.1 und max. 0.2 m/s. Es gilt 0.2 m/s."),
-    ("set speed min 0.35",
+    ("set min_speed 0.35",
      "Zeile 1 falsch konfiguriert: Tempo 0.3 m/s liegt nicht zwischen "
      "min. 0.35 und max. 0.4 m/s. Es gilt 0.35 m/s."),
-    ("set speed max 0.3\nset speed fast",
+    ("set max_speed 0.3\nset fast_speed",
      "Zeile 2 falsch konfiguriert: Tempo 0.4 m/s liegt nicht zwischen "
      "min. 0.1 und max. 0.3 m/s. Es gilt 0.3 m/s."),
     ("wait 12 s", "Pause 12 s gekürzt auf 10 s"),
@@ -136,7 +136,7 @@ def test_limited_values_warn(go2, capsys, script, warning):
 
 @pytest.mark.parametrize("script", [
     "set speed 0.4", "set speed 0.1", "set speed slower " * 2, "set speed faster",
-    "set speed fast", "set speed min", "set speed max",
+    "set fast_speed", "set min_speed", "set max_speed",
     "wait 10 s", "set delay 10 s",
 ])
 def test_allowed_values_do_not_warn(go2, capsys, script):
@@ -146,7 +146,7 @@ def test_allowed_values_do_not_warn(go2, capsys, script):
 
 @pytest.mark.parametrize("script, speed", [
     ("show speed", "0.3"),
-    ("set speed fast SHOW Speed", "0.4"),
+    ("set fast_speed SHOW Speed", "0.4"),
     ("set speed 0.25 show speed", "0.25"),
 ])
 def test_show_speed_only_prints(go2, client, clock, capsys, script, speed):
@@ -157,14 +157,14 @@ def test_show_speed_only_prints(go2, client, clock, capsys, script, speed):
 
 
 @pytest.mark.parametrize("script, speed", [
-    ("set speed max 0.8 set speed 0.7", 0.7),
-    ("set speed max 0.8 set speed max", 0.8),
-    ("set speed max 0.8 set speed 2", 0.8),
-    ("set speed max 0.8", 0.3),  # ändert nur die Grenze
-    ("set speed max 0.2", 0.2),
-    ("set speed min 0.05 set speed min", 0.05),
-    ("set speed min 0.35", 0.35),
-    ("set speed max 0.8 set speed max 0.4 set speed 0.7", 0.4),
+    ("set max_speed 0.8 set speed 0.7", 0.7),
+    ("set max_speed 0.8 set max_speed", 0.8),
+    ("set max_speed 0.8 set speed 2", 0.8),
+    ("set max_speed 0.8", 0.3),  # ändert nur die Grenze
+    ("set max_speed 0.2", 0.2),
+    ("set min_speed 0.05 set min_speed", 0.05),
+    ("set min_speed 0.35", 0.35),
+    ("set max_speed 0.8 set max_speed 0.4 set speed 0.7", 0.4),
 ])
 def test_speed_limits_can_be_changed(go2, client, script, speed):
     run(f"balance stand {script} move forward 0.1 m", go2)
@@ -172,15 +172,15 @@ def test_speed_limits_can_be_changed(go2, client, script, speed):
 
 
 @pytest.mark.parametrize("script, speed", [
-    ("set speed slow 0.15 set speed slow", 0.15),
-    ("set speed normal 0.25 set speed normal", 0.25),
-    ("set speed fast 0.35 set speed fast", 0.35),
-    ("set speed slow 0.15", 0.3),  # ändert nur die Stufe
-    ("set speed slow 0.15 set speed fast", 0.4),
-    ("set speed max 0.8 set speed fast 0.7 set speed fast", 0.7),
-    ("set speed fast 0.7 set speed fast", 0.4),
-    ("set speed slow 0 set speed slow", 0.1),
-    ("set speed max 0.8 set speed fast 0.7 set speed max 0.5 set speed fast", 0.5),
+    ("set slow_speed 0.15 set slow_speed", 0.15),
+    ("set normal_speed 0.25 set normal_speed", 0.25),
+    ("set fast_speed 0.35 set fast_speed", 0.35),
+    ("set slow_speed 0.15", 0.3),  # ändert nur die Stufe
+    ("set slow_speed 0.15 set fast_speed", 0.4),
+    ("set max_speed 0.8 set fast_speed 0.7 set fast_speed", 0.7),
+    ("set fast_speed 0.7 set fast_speed", 0.4),
+    ("set slow_speed 0 set slow_speed", 0.1),
+    ("set max_speed 0.8 set fast_speed 0.7 set max_speed 0.5 set fast_speed", 0.5),
 ])
 def test_speed_levels_can_be_changed(go2, client, script, speed):
     run(f"balance stand {script} move forward 0.1 m", go2)
@@ -203,14 +203,22 @@ def test_speed_step(go2, client, script, speed):
     ("", 28.65),
     ("set turn speed 45 deg/s", 45),
     ("set turn speed 22.55 °/s", 22.55),
-    ("set turn speed min", 10),
-    ("set turn speed max", 60),
+    ("set min_turn", 10),
+    ("set slow_turn", 20),
+    ("set fast_turn", 40),
+    ("set fast_turn set normal_turn", 28.65),
+    ("set slow_turn 15.5 deg/s set slow_turn", 15.5),
+    ("set normal_turn 30 deg/s set normal_turn", 30),
+    ("set fast_turn 50 deg/s set fast_turn", 50),
+    ("set fast_turn 50 deg/s", 28.65),  # ändert nur die Stufe
+    ("set fast_turn 100 deg/s set fast_turn", 60),
+    ("set max_turn", 60),
     ("set turn speed 100 deg/s", 60),
     ("set turn speed 1 deg/s", 10),
-    ("set turn speed max 90 deg/s", 28.65),  # ändert nur die Grenze
-    ("set turn speed max 90 deg/s set turn speed 80 deg/s", 80),
-    ("set turn speed max 20 deg/s", 20),
-    ("set turn speed min 40 deg/s", 40),
+    ("set max_turn 90 deg/s", 28.65),  # ändert nur die Grenze
+    ("set max_turn 90 deg/s set turn speed 80 deg/s", 80),
+    ("set max_turn 20 deg/s", 20),
+    ("set min_turn 40 deg/s", 40),
 ])
 @pytest.mark.parametrize("side, sign", [("left", 1), ("right", -1)])
 def test_turn_speed(go2, client, clock, script, rate, side, sign):
@@ -234,8 +242,8 @@ def test_slow_turn_is_limited_with_warning(go2, clock, capsys):
 
 
 @pytest.mark.parametrize("script", [
-    "set turn speed min 0 deg/s", "set turn speed max 5 deg/s",
-    "set turn speed min 70 deg/s", "set speed step 0", "set speed step 0.001",
+    "set min_turn 0 deg/s", "set max_turn 5 deg/s",
+    "set min_turn 70 deg/s", "set speed step 0", "set speed step 0.001",
 ])
 def test_impossible_turn_limits_or_step_prevent_any_command(go2, client, script):
     with pytest.raises(ScriptError):
@@ -244,13 +252,13 @@ def test_impossible_turn_limits_or_step_prevent_any_command(go2, client, script)
 
 
 def test_speed_levels_apply_to_one_script_only(go2, client):
-    run("set speed fast 0.35", go2)
-    run("balance stand set speed fast move forward 0.1 m", go2)
+    run("set fast_speed 0.35", go2)
+    run("balance stand set fast_speed move forward 0.1 m", go2)
     assert client.calls[1] == ("Move", 0.4, 0, 0)
 
 
 def test_speed_limits_apply_to_one_script_only(go2, capsys):
-    run("set speed max 0.8 show speed", go2)
+    run("set max_speed 0.8 show speed", go2)
     run("show speed", go2)
     first, second = capsys.readouterr().out.splitlines()
     assert "max. 0.8" in first
@@ -258,9 +266,9 @@ def test_speed_limits_apply_to_one_script_only(go2, capsys):
 
 
 @pytest.mark.parametrize("script", [
-    "set speed min 0", "set speed min 0.001", "set speed max 0",
-    "set speed min 0.5", "set speed max 0.05",
-    "repeat 2 { set speed max 0.15 set speed max 0.9 set speed min 0.8 }",
+    "set min_speed 0", "set min_speed 0.001", "set max_speed 0",
+    "set min_speed 0.5", "set max_speed 0.05",
+    "repeat 2 { set max_speed 0.15 set max_speed 0.9 set min_speed 0.8 }",
 ])
 def test_impossible_limits_prevent_any_command(go2, client, script):
     with pytest.raises(ScriptError, match="Tempogrenzen"):
@@ -276,6 +284,8 @@ def test_nested_repeat(go2, client):
 @pytest.mark.parametrize("script", [
     "stand up jump", "stand up repeat 2 { stop", "stand up move forward -1 m",
     # Einstellungen nur mit `set` davor
+    "stand up set speed slow", "stand up set turn speed min", "stand up slow_speed",
+    "stand up set slow_turn 20", "stand up set slow_speed 20 deg/s",
     "stand up slow", "stand up normal", "stand up fast",
     "stand up slower", "stand up faster", "stand up min", "stand up max", "stand up speed 0.3",
     "stand up set turn speed 30", "stand up set turn speed 30 deg",

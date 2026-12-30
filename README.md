@@ -70,25 +70,27 @@ These do not move the robot and always start with `set`.
 
 | Command | Effect | Default |
 |---|---|---|
-| `set speed 0.3` | speed within the limits (0.1 to 0.4 m/s unless changed) | 0.3 m/s |
-| `set speed slow` | drive at the `slow` speed | 0.2 m/s |
-| `set speed normal` | drive at the `normal` speed | 0.3 m/s |
-| `set speed fast` | drive at the `fast` speed | 0.4 m/s |
-| `set speed slow 0.15` | change the value of `slow`, also `normal` and `fast` | |
-| `set speed min` | drive at the lower limit | |
-| `set speed max` | drive at the upper limit | |
-| `set speed min 0.05` | change the lower limit | 0.1 m/s |
-| `set speed max 0.8` | change the upper limit | 0.4 m/s |
+| `set speed 0.3` | walking speed within its limits | 0.3 m/s |
+| `set turn speed 45 deg/s` | turning speed within its limits | 28.65 deg/s (0.5 rad/s) |
 | `set speed slower` | -0.1 m/s (one step) | |
 | `set speed faster` | +0.1 m/s (one step) | |
 | `set speed step 0.05` | change the step of `slower` and `faster` | 0.1 m/s |
-| `set turn speed 45 deg/s` | turning speed within its limits | 28.65 deg/s (0.5 rad/s) |
-| `set turn speed min`, `set turn speed max` | turn at the lower or upper limit | |
-| `set turn speed min 5 deg/s` | change the lower limit | 10 deg/s |
-| `set turn speed max 90 deg/s` | change the upper limit | 60 deg/s |
 | `set distance 1 m` | default distance | 1 m |
 | `set angle 90 deg` | default turning angle | 90 degrees |
 | `set delay 1 s` | pause after every robot command, at most 10 s | none |
+
+### Speed Levels
+
+| Level | For `move` | Default | For `turn` | Default |
+|---|---|---|---|---|
+| lower limit | `set min_speed` | 0.1 m/s | `set min_turn` | 10 deg/s |
+| slow | `set slow_speed` | 0.2 m/s | `set slow_turn` | 20 deg/s |
+| normal | `set normal_speed` | 0.3 m/s | `set normal_turn` | 28.65 deg/s |
+| fast | `set fast_speed` | 0.4 m/s | `set fast_turn` | 40 deg/s |
+| upper limit | `set max_speed` | 0.4 m/s | `set max_turn` | 60 deg/s |
+
+Without a value, the robot uses this level from now on. With a value, only the level
+itself is changed: `set slow_speed 0.15`, `set slow_turn 15 deg/s`.
 
 ### Flow
 
@@ -139,7 +141,8 @@ Rules:
 - No command combinations for now: one Go2Com command triggers at most one Go2
   command. Exception: `move` and `turn` end with `StopMove`.
 - Safety first: keep the duration limit and the default speed limits (only a
-  script changes them, with `set speed min`/`max`), `StopMove` after every
+  script changes them, with `set min_speed`/`max_speed` and
+  `set min_turn`/`max_turn`), `StopMove` after every
   movement, no jumps or flips without asking first.
 - Add new commands to the grammar, the interpreter and, if needed, both robot
   classes, and test them in a dry run.

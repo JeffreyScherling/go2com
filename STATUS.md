@@ -2,7 +2,7 @@
 
 As of: 2026-12-30, version 0.1.0
 
-Go2Com works completely in the dry run, all 198 tests pass.
+Go2Com works completely in the dry run, all 219 tests pass.
 **The code has not been tested on the real robot yet.**
 
 ## Done
@@ -23,12 +23,13 @@ Go2Com works completely in the dry run, all 198 tests pass.
 - `balance stand` is only checked, never sent automatically.
 - No new `balance stand` is needed after `rise sit` (still to be verified on the robot).
 - Speed limits default to 0.1 and 0.4 m/s. A script can change them with
-  `set speed min 0.05` and `set speed max 0.8`, there is no fixed upper bound.
-- With a number, `set speed slow`, `normal`, `fast`, `min` and `max` change the stored
+  `set min_speed 0.05` and `set max_speed 0.8`, there is no fixed upper bound.
+- Speed levels are `min`, `slow`, `normal`, `fast` and `max`, with `_speed` for `move`
+  and `_turn` for `turn`. With a number, `set slow_speed 0.15` changes the stored
   value, not the current speed (which is only adjusted to stay within the limits).
 - Turning speed has its own limits (10 to 60 deg/s by default), changeable like the
   speed limits. The maximum duration of 10 s per movement stays fixed.
-- Settings are only changed with `set` in front (`set speed slow`, not `slow`).
+- Settings are only changed with `set` in front (`set slow_speed`, not `slow_speed`).
 - License "version 3 or later" instead of version 3 only.
 - `.md` files are in English; program output, code comments and commit messages in German.
 
