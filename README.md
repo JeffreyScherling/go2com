@@ -136,7 +136,7 @@ die Zeit aus Strecke geteilt durch Tempo, bei `turn` aus dem Winkel bei
 0.5 rad/s, jeweils höchstens 10 s.
 
 ## Demo
-
+- balance stand is necessary, to unlock the motors!
 ```
 set distance 1 m
 set delay 1 s
