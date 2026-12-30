@@ -5,6 +5,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Go2Com ist eine kleine Kommandosprache (DSL) für den Roboter Unitree Go2, geschrieben mit Lark, verwaltet mit uv.
 Antworten, Ausgaben, Kommentare und Commit-Texte sind deutsch, die Befehle der Sprache englisch.
 
+## Aktueller Stand
+
+@STATUS.md
+
+`STATUS.md` wird hier bei jedem Start mitgeladen. Nach Änderungen, die Fertiges, Offenes, bekannte Grenzen oder Entscheidungen betreffen, `STATUS.md` im selben Commit anpassen: kurz halten, Erledigtes aus „Offen“ entfernen, Datum aktualisieren. Den Verlauf zeigt `git log`.
+
 ## Befehle
 
 ```bash

@@ -1,6 +1,6 @@
 # Status
 
-Stand: 2026-12-30, Version 0.1.0, Commit `ea016d3`
+Stand: 2026-12-30, Version 0.1.0
 
 Go2Com läuft vollständig im Trockenlauf, alle 108 Tests sind erfolgreich.
 **Am echten Roboter ist der Code noch nicht getestet.**
@@ -15,7 +15,16 @@ Go2Com läuft vollständig im Trockenlauf, alle 108 Tests sind erfolgreich.
 - Warnungen, wenn Tempo, Pause oder Bewegung begrenzt werden
 - Trockenlauf ohne Wartezeiten mit `--no-wait`
 - Beschreibung und Lizenz (`AGPL-3.0-or-later`) in `pyproject.toml`
-- `CLAUDE.md` für Claude Code
+- Claude Code: `CLAUDE.md` (lädt diese Datei beim Start), Testregeln in
+  `.claude/rules/tests.md`, Freigaben für pytest und normalen Push in
+  `.claude/settings.json`
+
+## Entscheidungen
+
+- `balance stand` wird nur geprüft, nie automatisch gesendet.
+- Nach `rise sit` ist kein neues `balance stand` nötig (am Roboter noch zu prüfen).
+- Lizenz „Version 3 oder später“ statt nur Version 3.
+- Normaler Push auf `backup` und `origin`, kein Force-Push durch Claude.
 
 ## Offen
 
