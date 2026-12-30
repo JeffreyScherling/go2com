@@ -162,39 +162,28 @@ environment and installs the SDK there.
 **3. Start**, on the robot:
 
     cd ~/go2/go2com
-    ./start.bash demo fast          # dry run
-    echo stop > test.go2
-    ./start.bash test robot         # connection test, only sends StopMove
-    ./start.bash -i robot           # interactive mode
+    ./start.bash demo fast                    # dry run
+    ./start.bash robot/1_connection robot     # connection test, only sends StopMove
 
 `start.bash` finds the interface with an address `192.168.123.x` by itself and keeps the
 `cyclonedds` of ROS 2 out. If the connection test reports no error, the connection works. Only
 then let the robot stand up.
 
 **4. First test**, only after the connection test, with at least 2 m of free space around the
-robot and the remote control in your hand (emergency stop: hold L2 + B, according to MYBOTSHOP):
+robot and the remote control in your hand (emergency stop: hold L2 + B, according to MYBOTSHOP).
+Start the next script only if the one before worked:
 
-    ./start.bash -i robot
+| Start | What it tests |
+|---|---|
+| `./start.bash robot/1_connection robot` | connection, only sends `StopMove` |
+| `./start.bash robot/2_posture robot` | stand up and lie down |
+| `./start.bash robot/3_move robot` | first movement, 0.3 m forward |
+| `./start.bash robot/4_rise_sit robot` | whether the Go2 walks after `rise sit` without another `balance stand` |
+| `./start.bash demo robot` | everything together, 1 m forward and back, 90 degrees left and right |
 
-First only the posture. Wait after every line until the robot has finished:
-
-```
-go2> stand up
-go2> lay down
-```
-
-If that works, a short movement:
-
-```
-go2> stand up
-go2> balance stand
-go2> move forward 0.3
-go2> lay down
-go2> exit
-```
-
-Ctrl+C stops a movement. If the robot stands but does not walk, the program does not notice it.
-After that, continue with the script from "Robot Test" in [STATUS.md](STATUS.md).
+With `fast` instead of `robot`, each script can be checked in a dry run first. Single commands
+can be tried with `./start.bash -i robot`. Ctrl+C stops the robot. If the robot stands but does
+not walk, the program does not notice it.
 
 After changes to Go2Com, commit them, then repeat step 1. This overwrites `start.bash` and the
 scripts of the same name on the robot. The folders `dds`, `venv` and `app` in `~/go2` are
@@ -219,6 +208,11 @@ While the robot moves:
     ├── demo.go2
     ├── start.bash
     ├── install.bash
+    ├── robot/
+    │   ├── 1_connection.go2
+    │   ├── 2_posture.go2
+    │   ├── 3_move.go2
+    │   └── 4_rise_sit.go2
     ├── src/
     │   └── go2com/
     │       ├── __init__.py

@@ -27,6 +27,14 @@ def test_dry_run_never_touches_robot(cli, client, capsys):
     assert client.calls == []
 
 
+@pytest.mark.parametrize("script", sorted(DEMO.parent.glob("robot/*.go2")), ids=lambda p: p.stem)
+def test_robot_test_scripts(cli, client, capsys, script):
+    assert cli(script.read_text(encoding="utf-8"), "--interface", "test") == 0
+    assert capsys.readouterr().out == ""  # keine Warnungen
+    assert client.names[-1] in ("StopMove", "StandDown")  # endet angehalten oder liegend
+    assert {c[1:] for c in client.calls if c[0] == "Move"} <= {(0.3, 0, 0)}
+
+
 def test_dry_run_shows_every_command_but_resent_moves_once(cli, capsys):
     assert cli("balance stand repeat 2 { hello hello move forward } stop") == 0
     round_ = ["Hello", "Hello", "Move(0.3, 0, 0)", "StopMove"]

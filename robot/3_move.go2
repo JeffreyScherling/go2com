@@ -1,0 +1,8 @@
+# Stufe 3: erste Bewegung, 0.3 m vorwärts
+stand up
+wait 3
+balance stand
+wait 2
+move forward 0.3
+wait 1
+lay down

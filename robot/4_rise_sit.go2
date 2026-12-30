@@ -1,0 +1,11 @@
+# Stufe 4: Läuft der Go2 nach `rise sit` ohne ein neues `balance stand`?
+stand up
+wait 2
+balance stand
+wait 1
+sit down
+wait 2
+rise sit
+wait 2
+move forward 0.3
+lay down
