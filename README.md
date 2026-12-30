@@ -67,6 +67,21 @@ something is missing, the program aborts before anything moves.
 
 Ctrl+C, `kill` and closing the terminal stop the robot (`kill -9` does not).
 
+## Notes
+
+On the real robot, a fixed waiting time is active after these commands, so that the
+robot can finish the motion before the next command starts:
+
+| Command | Waiting time |
+|---|---|
+| `stand up`, `lay down`, `sit down`, `rise sit` | 2 s |
+| `balance stand` | 1 s |
+| `hello` | 3 s |
+
+There is no waiting time after `move`, `turn` and `stop`. Add `wait 1` between two
+movements if the robot should pause there. The dry run does not include the fixed
+waiting times.
+
 ## Structure
 
     go2com/
