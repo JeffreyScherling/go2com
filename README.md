@@ -86,6 +86,7 @@ These do not move the robot and always start with `set`.
 |---|---|
 | `wait 1 s`, `delay 1 s` | single pause, at most 10 s |
 | `repeat 3 { ... }` | repeat, can be nested |
+| `show speed` | print the current, minimum and maximum speed |
 | `# text` | comment |
 
 Commands are not case-sensitive.

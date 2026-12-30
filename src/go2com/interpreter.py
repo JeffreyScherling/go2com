@@ -89,6 +89,9 @@ class Go2Interpreter(Interpreter):
     def set_speed(self, tree):
         self._set_speed(float(tree.children[0]))
 
+    def show_speed(self, tree):
+        print(f"Tempo: {self.speed:g} m/s (min. {MIN_SPEED:g}, max. {MAX_SPEED:g})")
+
     def set_distance(self, tree):
         self.distance = float(tree.children[0])
 

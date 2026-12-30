@@ -13,6 +13,7 @@ start: statement*
           | "set"i "speed"i "fast"i         -> fast
           | "set"i "speed"i "slower"i       -> slower
           | "set"i "speed"i "faster"i       -> faster
+          | "show"i "speed"i                -> show_speed
           | "set"i "distance"i NUMBER "m"i  -> set_distance
           | "set"i "delay"i NUMBER "s"i     -> set_delay
           | "set"i "angle"i NUMBER ("deg"i|"°") -> set_angle

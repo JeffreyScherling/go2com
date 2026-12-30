@@ -109,6 +109,18 @@ def test_allowed_values_do_not_warn(go2, capsys, script):
     assert capsys.readouterr().out == ""
 
 
+@pytest.mark.parametrize("script, speed", [
+    ("show speed", "0.3"),
+    ("set speed fast SHOW Speed", "0.4"),
+    ("set speed 0.25 show speed", "0.25"),
+])
+def test_show_speed_only_prints(go2, client, clock, capsys, script, speed):
+    run(f"set delay 1 s {script}", go2)
+    assert capsys.readouterr().out == f"Tempo: {speed} m/s (min. 0.1, max. 0.4)\n"
+    assert client.calls == []
+    assert clock.now == 0  # keine Pause, da kein Roboterbefehl
+
+
 def test_nested_repeat(go2, client):
     run("repeat 2 { hello repeat 2 { stop } }", go2)
     assert client.names == ["Hello", "StopMove", "StopMove"] * 2
