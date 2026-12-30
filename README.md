@@ -45,67 +45,8 @@ lay down
 
 ## Commands
 
-### Posture and Gestures
-
-| Command | Go2 command | Effect |
-|---|---|---|
-| `stand up` | `StandUp()` | stand up |
-| `balance stand` | `BalanceStand()` | required before `move` and `turn`, once after `stand up` |
-| `sit down` | `Sit()` | sit down |
-| `rise sit` | `RiseSit()` | get up from sitting |
-| `lay down` | `StandDown()` | lie down |
-| `hello` | `Hello()` | greet |
-| `stop` | `StopMove()` | stop |
-
-### Movement
-
-| Command | Effect |
-|---|---|
-| `move forward 1 m` | also `backward`, `left`, `right`; without a value, `set distance` applies |
-| `turn left 45 deg` | also `right` and `45°`; without a value, `set angle` applies |
-
-### Settings
-
-These do not move the robot and always start with `set`.
-
-| Command | Effect | Default |
-|---|---|---|
-| `set speed 0.3` | walking speed within its limits | 0.3 m/s |
-| `set turn speed 30 deg/s` | turning speed within its limits | 18 deg/s (90 degrees in 5 s) |
-| `set speed slower` | -0.1 m/s (one step) | |
-| `set speed faster` | +0.1 m/s (one step) | |
-| `set speed step 0.05` | change the step of `slower` and `faster` | 0.1 m/s |
-| `set distance 1 m` | default distance | 1 m |
-| `set angle 90 deg` | default turning angle | 90 degrees |
-| `set range_move 5 m` | maximum distance of a single `move` | 1 m |
-| `set range_turn 360 deg` | maximum angle of a single `turn` | 90 degrees |
-| `set delay 1 s` | pause after every robot command, at most 10 s | none |
-
-### Speed Levels
-
-| Level | For `move` | Default | For `turn` | Default |
-|---|---|---|---|---|
-| lower limit | `set min_speed` | 0.1 m/s | `set min_turn` | 6 deg/s |
-| slow | `set slow_speed` | 0.2 m/s | `set slow_turn` | 12 deg/s |
-| normal | `set normal_speed` | 0.3 m/s | `set normal_turn` | 18 deg/s |
-| fast | `set fast_speed` | 0.4 m/s | `set fast_turn` | 24 deg/s |
-| upper limit | `set max_speed` | 0.4 m/s | `set max_turn` | 36 deg/s |
-
-Without a value, the robot uses this level from now on. With a value, only the level
-itself is changed: `set slow_speed 0.15`, `set slow_turn 10 deg/s`.
-
-### Flow
-
-| Command | Effect |
-|---|---|
-| `wait 1 s`, `delay 1 s` | single pause, at most 10 s |
-| `repeat 3 { ... }` | repeat, can be nested |
-| `show speed` | print the current, minimum and maximum walking speed |
-| `show turn speed` | print the current, minimum and maximum turning speed |
-| `# text` | comment |
-
-Commands are not case-sensitive. Speeds and angles can have up to two decimal places
-(`set speed 0.25`, `turn left 45.25 deg`), further digits are rounded.
+All commands with their effects and default values are listed in
+[Commands.md](Commands.md).
 
 ### Details
 
@@ -159,6 +100,7 @@ Rules:
     go2com/
     ├── pyproject.toml
     ├── README.md
+    ├── Commands.md
     ├── STATUS.md
     ├── CLAUDE.md
     ├── demo.go2

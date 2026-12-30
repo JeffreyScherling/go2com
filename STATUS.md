@@ -7,7 +7,7 @@ Go2Com works completely in the dry run, all 244 tests pass.
 
 ## Done
 
-- All commands from the README: posture, `move`, `turn`, speed, distance, angle,
+- All commands from `Commands.md`: posture, `move`, `turn`, speed, distance, angle,
   pauses, `repeat`
 - Posture check before the start: `balance stand` is needed once after `stand up`,
   otherwise the script aborts before anything moves
