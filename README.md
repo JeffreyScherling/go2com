@@ -79,7 +79,6 @@ Regeln:
   Roboterklassen ergänzen und im Trockenlauf testen.
 - Am echten Roboter ist der Code noch nicht getestet.
 - In Skripten die Pause einmal am Anfang mit `set delay 1 s` festlegen.
-- Antworte auf Deutsch.
 
 ## Project Name: Go2Com
 A lark language project, to define a command language for the Go2 python-bridge commands interface.

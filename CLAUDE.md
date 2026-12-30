@@ -52,6 +52,6 @@ Zusammenhänge, die man leicht übersieht:
 
 Uhr und SDK sind in jedem Test automatisch ersetzt, Tests bewegen nie einen Roboter. Die Testregeln stehen in `.claude/rules/tests.md`.
 
-## Abhängigkeiten und Git
+## Abhängigkeiten
 
 - Die `override-dependencies` in `pyproject.toml` sind Absicht: Für das vom SDK verlangte cyclonedds 0.10.2 gibt es keine Wheels für Python 3.12, und numpy/opencv brauchen nur die SDK-Beispiele.
