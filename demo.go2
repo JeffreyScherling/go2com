@@ -2,12 +2,16 @@
 set distance 1
 set angle 90
 stand up
+wait 2
 balance stand         # vor dem Laufen nötig
+wait 1
 move forward
 move backward
 turn left
 turn right
 stop
 sit down
+wait 2
 rise sit
+wait 2
 lay down

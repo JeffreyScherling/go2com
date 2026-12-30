@@ -28,14 +28,18 @@ The tests use a simulated clock and a fake SDK, they never move a real robot.
 set distance 1
 set angle 90
 stand up
+wait 2
 balance stand         # required before walking, unlocks the motors
+wait 1
 move forward
 move backward
 turn left
 turn right
 stop
 sit down
+wait 2
 rise sit
+wait 2
 lay down
 ```
 
@@ -69,18 +73,19 @@ Ctrl+C, `kill` and closing the terminal stop the robot (`kill -9` does not).
 
 ## Notes
 
-On the real robot, a fixed waiting time is active after these commands, so that the
-robot can finish the motion before the next command starts:
+No command waits until the robot has finished its motion, pauses are only made with
+`wait`. Without a pause, the next command is sent immediately, even while the robot is
+still standing up. Therefore add a `wait` after every posture command and after `hello`.
+Starting values, not yet tested on the real robot:
 
-| Command | Waiting time |
+| Command | Pause afterwards |
 |---|---|
-| `stand up`, `lay down`, `sit down`, `rise sit` | 2 s |
-| `balance stand` | 1 s |
-| `hello` | 3 s |
+| `stand up`, `lay down`, `sit down`, `rise sit` | `wait 2` |
+| `balance stand` | `wait 1` |
+| `hello` | `wait 3` |
 
-There is no waiting time after `move`, `turn` and `stop`. Add `wait 1` between two
-movements if the robot should pause there. The dry run does not include the fixed
-waiting times.
+`move` and `turn` run until their time is up. Add `wait 1` between two movements if the
+robot should pause there.
 
 ## Structure
 

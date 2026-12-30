@@ -30,7 +30,7 @@ paths:
 
 ## Pitfalls
 
-- In test scripts, `move` and `turn` need a preceding `balance stand`. On the simulated robot it takes 1 s and counts towards times and `interrupt_at`.
+- In test scripts, `move` and `turn` need a preceding `balance stand`. Only `wait`, `move` and `turn` take time, so `interrupt_at` needs one of them in the script.
 - Movements end exactly when their time is up, so check durations with `pytest.approx(..., abs=0.0005)`.
 - `main()` installs signal handlers. `restore_signals` restores them after every test.
 

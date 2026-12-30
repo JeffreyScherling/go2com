@@ -30,7 +30,8 @@ Go2Com works completely in the dry run, all 246 tests pass.
 - With a number, a speed level only changes its stored value, not the current speed.
 - Settings are only changed with `set` in front.
 - All values are written without a unit.
-- Pauses are only made with `wait`, there is no automatic pause between commands.
+- Pauses are only made with `wait`. No command waits on its own, also not on the real
+  robot, and missing pauses are not reported.
 - License "version 3 or later" instead of version 3 only.
 
 ## Open
@@ -44,6 +45,8 @@ Go2Com works completely in the dry run, all 246 tests pass.
 - If the robot rejects `Move`, the program does not notice, because the SDK does not
   wait for a reply.
 - Distances and angles are only approximate (speed times time, without feedback).
+- Without `wait` after a posture command, the next command is sent while the robot is still
+  moving. How it reacts and how long the pauses must be has not been tested.
 - The actual posture of the robot is not read, only the script is checked.
 
 ## Robot Test
@@ -53,9 +56,13 @@ Leave enough free space and check the script with `--no-wait` first.
 
 ```
 stand up
+wait 2
 balance stand
+wait 1
 sit down
+wait 2
 rise sit
+wait 2
 move forward 0.3
 lay down
 ```

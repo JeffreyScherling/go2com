@@ -57,7 +57,6 @@ class FakeSportClient:
 def clock(monkeypatch):
     fake = FakeClock()
     monkeypatch.setattr(interpreter, "time", fake)
-    monkeypatch.setattr(robot, "time", fake)
     return fake
 
 

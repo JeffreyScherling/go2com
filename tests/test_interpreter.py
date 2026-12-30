@@ -71,8 +71,8 @@ def test_speed_and_limits(go2, client, script, speed):
     ("set speed 0.25 move forward 1", 4.0),
 ])
 def test_motion_duration(go2, clock, script, seconds):
-    run(f"balance stand {script}", go2)  # balance stand dauert 1 s
-    assert clock.now == pytest.approx(1 + seconds, abs=0.0005)
+    run(f"balance stand {script}", go2)
+    assert clock.now == pytest.approx(seconds, abs=0.0005)
 
 
 @pytest.mark.parametrize("script, seconds", [
@@ -80,14 +80,14 @@ def test_motion_duration(go2, clock, script, seconds):
 ])
 def test_motion_is_limited_with_warning(go2, clock, capsys, script, seconds):
     run(f"balance stand {script}", go2)
-    assert clock.now == pytest.approx(1 + seconds, abs=0.0005)
+    assert clock.now == pytest.approx(seconds, abs=0.0005)
     assert "Warnung" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("script, seconds", [
     ("wait 2", 2),
     ("wait 60", 10),
-    ("stop stop", 0),  # keine Pause ohne `wait`
+    ("stand up balance stand sit down rise sit lay down hello stop", 0),  # nur `wait` wartet
 ])
 def test_pauses(go2, clock, script, seconds):
     run(script, go2)
@@ -223,7 +223,7 @@ def test_turn_speed(go2, client, clock, script, rate, side, sign):
     name, vx, vy, vyaw = client.calls[1]
     assert (name, vx, vy) == ("Move", 0, 0)
     assert vyaw == pytest.approx(sign * math.radians(rate), abs=0.0001)
-    assert clock.now - 1 == pytest.approx(45 / rate, abs=0.001)
+    assert clock.now == pytest.approx(45 / rate, abs=0.001)
     assert client.calls[-1] == ("StopMove",)
 
 
@@ -234,7 +234,7 @@ def test_turn_speed_does_not_change_walking_speed(go2, client):
 
 def test_slow_turn_reaches_its_angle(go2, clock, capsys):
     run("balance stand set turn speed 6 turn left 90", go2)
-    assert clock.now == pytest.approx(1 + 15, abs=0.0005)
+    assert clock.now == pytest.approx(15, abs=0.0005)
     assert capsys.readouterr().out == ""
 
 
@@ -249,7 +249,6 @@ def test_impossible_turn_limits_or_step_prevent_any_command(go2, client, script)
     assert client.calls == []
 
 
-# Dauer ohne die 1 s von balance stand
 @pytest.mark.parametrize("script, seconds, warning", [
     ("set distance 2 move forward 1.5", 5, None),
     ("set distance 2 move forward 2", 20 / 3, None),
@@ -275,7 +274,7 @@ def test_impossible_turn_limits_or_step_prevent_any_command(go2, client, script)
 ])
 def test_distance_and_angle_are_default_and_limit(go2, client, clock, capsys, script, seconds, warning):
     run(f"balance stand {script}", go2)
-    assert clock.now - 1 == pytest.approx(seconds, abs=0.002)
+    assert clock.now == pytest.approx(seconds, abs=0.002)
     expected = f"Warnung: Zeile 1: {warning}\n" if warning else ""
     assert capsys.readouterr().out == expected
     assert client.calls[-1] == ("StopMove",)
@@ -283,7 +282,7 @@ def test_distance_and_angle_are_default_and_limit(go2, client, clock, capsys, sc
 
 def test_distance_limits_each_movement(go2, clock, capsys):
     run("balance stand set distance 1.5 repeat 3 { move forward 1.5 }", go2)
-    assert clock.now - 1 == pytest.approx(15, abs=0.002)
+    assert clock.now == pytest.approx(15, abs=0.002)
     assert capsys.readouterr().out == ""
 
 
@@ -421,7 +420,7 @@ def test_right_posture_allows_motion(go2, client, script):
 
 
 @pytest.mark.parametrize("script", [
-    "wait 10 hello", "stand up hello", "balance stand move forward hello",
+    "wait 10 hello", "stand up wait 2 hello", "balance stand move forward hello",
 ])
 def test_ctrl_c_stops_robot(go2, client, clock, script):
     clock.interrupt_at = 1.5

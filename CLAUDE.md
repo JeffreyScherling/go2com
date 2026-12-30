@@ -15,7 +15,7 @@ Program output, code comments and commit messages are in German, the commands of
 
 ```bash
 uv run go2com demo.go2 --no-wait            # dry run, finishes immediately
-uv run go2com demo.go2                      # dry run in real time (about 17 s)
+uv run go2com demo.go2                      # dry run in real time (about 24 s)
 uv run pytest                               # all tests
 uv run pytest tests/test_interpreter.py::test_nested_repeat   # single test
 uv run pytest -k posture                    # tests by name
@@ -40,6 +40,7 @@ Easy to miss:
 - **`balance stand`:** the README ("Details") describes when it is needed; `ScriptCheck` implements exactly that.
 - **`Pace`** manages speed, levels and limits for both `move` and `turn`. `Go2Interpreter` and `ScriptCheck` each have their own instances.
 - **Time:** in `Go2Interpreter` always use `self.clock` instead of `time`, otherwise `--no-wait` (`SimulatedClock`) has no effect.
+- **Pauses:** no robot command waits on its own, only `wait` does. Example scripts need a `wait` after every posture command.
 - **SDK import** only in `Go2Robot.__init__`, so that the dry run works without the SDK.
 
 ## Rules

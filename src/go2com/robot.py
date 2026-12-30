@@ -1,6 +1,3 @@
-import time
-
-
 class RobotError(Exception):
     """Der Roboter hat einen Befehl nicht ausgeführt."""
 
@@ -51,27 +48,21 @@ class Go2Robot:
 
     def stand_up(self):
         self._call("StandUp")
-        time.sleep(2)
 
     def balance_stand(self):
         self._call("BalanceStand")
-        time.sleep(1)
 
     def rise_sit(self):
         self._call("RiseSit")
-        time.sleep(2)
 
     def lay_down(self):
         self._call("StandDown")
-        time.sleep(2)
 
     def sit_down(self):
         self._call("Sit")
-        time.sleep(2)
 
     def hello(self):
         self._call("Hello")
-        time.sleep(3)
 
     def stop(self):
         self._call("StopMove")
