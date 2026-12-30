@@ -11,6 +11,7 @@ from .robot import DryRunRobot, Go2Robot, RobotError
 
 
 EXTENSION = ".go2"
+SCRIPTS = Path("scripts")  # hier wird gesucht, wenn es das Skript sonst nicht gibt
 ERRORS = (UnexpectedInput, ScriptError, RobotError)
 STOP_SIGNALS = (signal.SIGTERM, signal.SIGHUP)  # kill, Terminal geschlossen
 
@@ -76,7 +77,8 @@ def interactive(session):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("script", nargs="?",
-                    help=f"Skript, die Endung {EXTENSION} kann entfallen; "
+                    help=f"Skript, die Endung {EXTENSION} und der Ordner "
+                         f"{SCRIPTS}/ können entfallen; "
                          "ohne Skript startet der interaktive Modus")
     ap.add_argument("--interface", help="z. B. enp3s0; ohne Angabe nur Trockenlauf")
     ap.add_argument("--no-wait", action="store_true",
@@ -94,6 +96,8 @@ def main():
         path = args.script  # ohne removesuffix(), das gibt es erst ab Python 3.9
         if not path.endswith(EXTENSION):
             path += EXTENSION
+        if not Path(path).exists() and (SCRIPTS / path).exists():
+            path = SCRIPTS / path
         try:
             source = Path(path).read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as e:

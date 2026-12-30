@@ -11,7 +11,8 @@ ROOT = Path(__file__).parent.parent
 def start(tmp_path):
     """Kopie von start.bash mit eigenen Einstellungen; erreicht nie einen Roboter."""
     (tmp_path / "src").symlink_to(ROOT / "src")
-    (tmp_path / "test.go2").write_text("hello wait 0.01")
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "test.go2").write_text("hello wait 0.01")
 
     def call(*args, answer="", **settings):
         text = (ROOT / "start.bash").read_text(encoding="utf-8")
@@ -26,7 +27,8 @@ def start(tmp_path):
     return call
 
 
-@pytest.mark.parametrize("args", [(), ("test",), ("test.go2", "fast"), ("test", "dry")])
+@pytest.mark.parametrize("args", [(), ("test",), ("test.go2", "fast"), ("test", "dry"),
+                                  ("scripts/test",)])
 def test_dry_run(start, args):
     result = start(*args)
     assert (result.returncode, result.stdout) == (0, "Hello\n")

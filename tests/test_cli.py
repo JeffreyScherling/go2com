@@ -6,7 +6,7 @@ import pytest
 
 from go2com import main
 
-DEMO = Path(__file__).parent.parent / "demo.go2"
+DEMO = Path(__file__).parent.parent / "scripts" / "demo.go2"
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def test_dry_run_never_touches_robot(cli, client, capsys):
     assert client.calls == []
 
 
-@pytest.mark.parametrize("script", sorted(DEMO.parent.glob("robot/*.go2")), ids=lambda p: p.stem)
+@pytest.mark.parametrize("script", sorted(DEMO.parent.glob("[1-9]_*.go2")), ids=lambda p: p.stem)
 def test_robot_test_scripts(cli, client, capsys, script):
     assert cli(script.read_text(encoding="utf-8"), "--interface", "test") == 0
     assert capsys.readouterr().out == ""  # keine Warnungen
@@ -130,6 +130,26 @@ def test_extension_is_optional(monkeypatch, tmp_path, capsys, name):
     monkeypatch.setattr(sys, "argv", ["go2com", name])
     assert main() == 0
     assert capsys.readouterr().out == "Hello\n"
+
+
+@pytest.mark.parametrize("name", ["test", "test.go2", "scripts/test", "scripts/test.go2"])
+def test_script_is_found_in_scripts_folder(monkeypatch, tmp_path, capsys, name):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "test.go2").write_text("hello")
+    monkeypatch.setattr(sys, "argv", ["go2com", name])
+    assert main() == 0
+    assert capsys.readouterr().out == "Hello\n"
+
+
+def test_given_path_wins_over_scripts_folder(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "test.go2").write_text("hello")
+    (tmp_path / "test.go2").write_text("stop")
+    monkeypatch.setattr(sys, "argv", ["go2com", "test"])
+    assert main() == 0
+    assert capsys.readouterr().out == "StopMove\n"
 
 
 def test_script_must_end_in_go2(monkeypatch, tmp_path, capsys):

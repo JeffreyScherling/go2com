@@ -1,9 +1,9 @@
 # Status
-2026_12_30 f97b592
+2026_12_30 486f354
 
 As of: 2026-12-30, version 0.1.0
 
-Go2Com works completely in the dry run, all 318 tests pass.
+Go2Com works completely in the dry run, all 324 tests pass.
 **The code has not been tested on the real robot yet.**
 
 ## Done
@@ -82,8 +82,8 @@ The setup and the notes for running are in `README.md`, section "Running on the 
 
 ## Robot Test
 
-Run the scripts in `robot/` one after the other, see `README.md`, "First test". To find out
-with `robot/4_rise_sit.go2`: does the Go2 walk after `rise sit` without another
+Run the scripts `1_connection` to `4_rise_sit` from `scripts/` one after the other, see `README.md`, "First test". To find out
+with `scripts/4_rise_sit.go2`: does the Go2 walk after `rise sit` without another
 `balance stand`?
 
 If it does not move on `move forward`, `ScriptCheck` must require `balance stand`

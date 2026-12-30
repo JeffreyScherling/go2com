@@ -7,7 +7,7 @@
 
 # ---------------------------- Einstellungen ----------------------------
 
-SCRIPT="demo"        # Skript, relativ zu diesem Ordner oder mit vollem Pfad
+SCRIPT="demo"        # Skript aus dem Ordner scripts oder mit vollem Pfad
                      # -i     interaktiver Modus: Befehle einzeln eingeben
 
 MODE="fast"          # fast   Trockenlauf ohne Wartezeiten
@@ -39,7 +39,8 @@ if [ "$SCRIPT" = -i ]; then
     script=()
     task="nimmt gleich Befehle entgegen"
 else
-    [ -f "${SCRIPT%.go2}.go2" ] || fail "Skript nicht gefunden: ${SCRIPT%.go2}.go2"
+    file="${SCRIPT%.go2}.go2"
+    [ -f "$file" ] || [ -f "scripts/$file" ] || fail "Skript nicht gefunden: $file"
     script=("$SCRIPT")
     task="führt gleich $SCRIPT aus"
 fi

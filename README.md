@@ -14,7 +14,8 @@ Without a script, Go2Com starts in interactive mode, see below.
 The easiest way is `start.bash`, it works on the PC and on the robot, see "Starting with
 start.bash". All ways to start are listed in [COMMANDS.md](COMMANDS.md#starting).
 
-Script files must end in `.go2`, on the command line the extension can be left out.
+Scripts are in the folder `scripts/` and must end in `.go2`. On the command line, both the
+folder and the extension can be left out. A script elsewhere is started with its path.
 
 uv installs the SDK (`unitree_sdk2_python`) automatically, which requires `git`.
 Replace `enp3s0` with the network interface the Go2 is connected to (list them
@@ -33,7 +34,7 @@ The settings are at the top of `start.bash`:
 
 | Setting | Preset | Meaning |
 |---|---|---|
-| `SCRIPT` | `demo` | script to run, `-i` for the interactive mode |
+| `SCRIPT` | `demo` | script from `scripts/` or with its path, `-i` for the interactive mode |
 | `MODE` | `fast` | `fast`: dry run without waiting times, `dry`: dry run in real time, `robot`: **moves the real robot** |
 | `INTERFACE` | `auto` | network interface to the robot, `auto` looks for an address `192.168.123.x` |
 | `CONFIRM` | `yes` | ask before the mode `robot` whether there is enough space and the emergency stop is ready |
@@ -73,7 +74,7 @@ The tests use a simulated clock and a fake SDK, they never move a real robot.
 
 ## Example
 
-`demo.go2`:
+`scripts/demo.go2`:
 
 ```
 set distance 1
@@ -162,8 +163,8 @@ environment and installs the SDK there.
 **3. Start**, on the robot:
 
     cd ~/go2/go2com
-    ./start.bash demo fast                    # dry run
-    ./start.bash robot/1_connection robot     # connection test, only sends StopMove
+    ./start.bash demo fast              # dry run
+    ./start.bash 1_connection robot     # connection test, only sends StopMove
 
 `start.bash` finds the interface with an address `192.168.123.x` by itself and keeps the
 `cyclonedds` of ROS 2 out. If the connection test reports no error, the connection works. Only
@@ -175,10 +176,10 @@ Start the next script only if the one before worked:
 
 | Start | What it tests |
 |---|---|
-| `./start.bash robot/1_connection robot` | connection, only sends `StopMove` |
-| `./start.bash robot/2_posture robot` | stand up and lie down |
-| `./start.bash robot/3_move robot` | first movement, 0.3 m forward |
-| `./start.bash robot/4_rise_sit robot` | whether the Go2 walks after `rise sit` without another `balance stand` |
+| `./start.bash 1_connection robot` | connection, only sends `StopMove` |
+| `./start.bash 2_posture robot` | stand up and lie down |
+| `./start.bash 3_move robot` | first movement, 0.3 m forward |
+| `./start.bash 4_rise_sit robot` | whether the Go2 walks after `rise sit` without another `balance stand` |
 | `./start.bash demo robot` | everything together, 1 m forward and back, 90 degrees left and right |
 
 With `fast` instead of `robot`, each script can be checked in a dry run first. Single commands
@@ -205,10 +206,10 @@ While the robot moves:
     ├── COMMANDS.md
     ├── STATUS.md
     ├── CLAUDE.md
-    ├── demo.go2
     ├── start.bash
     ├── install.bash
-    ├── robot/
+    ├── scripts/
+    │   ├── demo.go2
     │   ├── 1_connection.go2
     │   ├── 2_posture.go2
     │   ├── 3_move.go2
