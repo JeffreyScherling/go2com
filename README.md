@@ -219,10 +219,6 @@ While the robot moves:
         ├── test_interpreter.py
         └── test_start_bash.py
 
-## Xclip only for copy Readme.md
-
-    xclip -selection clipboard README.md
-
 ## License
 
 GNU Affero General Public License, version 3 or any later version
