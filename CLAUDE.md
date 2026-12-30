@@ -45,7 +45,7 @@ Easy to miss:
 
 - One Go2Com command triggers at most one Go2 command. Exception: `move` and `turn` end with `StopMove`.
 - Keep the speed and duration limits and report limiting as a warning. No jumps or flips without asking first.
-- Add new commands to the grammar, `Go2Interpreter` and, if needed, both robot classes; if they change the posture, also to `PostureCheck`. Update `FakeSportClient` and the command table in the README as well, and test in a dry run.
+- Add new commands to the grammar, `Go2Interpreter` and, if needed, both robot classes; if they change the posture, also to `PostureCheck`. Update `FakeSportClient` and the command tables in the README as well, and test in a dry run.
 - The code has not been tested on the real robot yet, including whether it walks after `rise sit` without another `balance stand`.
 
 ## Tests

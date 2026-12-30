@@ -45,33 +45,52 @@ lay down
 
 ## Commands
 
-| Command | Go2 command (`SportClient`) | Effect |
+### Posture and Gestures
+
+| Command | Go2 command | Effect |
 |---|---|---|
 | `stand up` | `StandUp()` | stand up |
-| `balance stand` | `BalanceStand()` | required for `move` and `turn`, once after `stand up` |
+| `balance stand` | `BalanceStand()` | required before `move` and `turn`, once after `stand up` |
 | `sit down` | `Sit()` | sit down |
 | `rise sit` | `RiseSit()` | get up from sitting |
 | `lay down` | `StandDown()` | lie down |
 | `hello` | `Hello()` | greet |
 | `stop` | `StopMove()` | stop |
-| `move forward 1 m` | `Move(v, 0, 0)` | without a value, `set distance` applies |
-| `move backward` | `Move(-v, 0, 0)` | |
-| `move left` | `Move(0, v, 0)` | sideways |
-| `move right` | `Move(0, -v, 0)` | sideways |
-| `turn left 45 deg` | `Move(0, 0, 0.5)` | without a value, `set angle` applies |
-| `turn right` | `Move(0, 0, -0.5)` | |
-| `set speed 0.3` | – | speed `v` in m/s (0.1 to 0.5) |
-| `slow`, `fast` | – | speed 0.2 or 0.4 m/s |
-| `slower`, `faster` | – | change the speed by 0.1 m/s |
-| `set distance 1 m` | – | set the default distance (does not start moving) |
-| `set angle 90 deg` | – | set the default turning angle (does not turn) |
-| `set delay 1 s` | – | automatic pause after every robot command |
-| `delay 1s`, `wait 1s` | – | single additional pause |
-| `repeat 3 { ... }` | – | repeat |
 
-Defaults: speed 0.3 m/s, distance 1 m, angle 90 degrees, no pause.
+### Movement
 
-`Move` is resent every 0.1 s until the time is up, followed by `StopMove()`. For
+| Command | Effect |
+|---|---|
+| `move forward 1 m` | also `backward`, `left`, `right`; without a value, `set distance` applies |
+| `turn left 45 deg` | also `right` and `45°`; without a value, `set angle` applies |
+
+### Settings
+
+These do not move the robot.
+
+| Command | Effect | Default |
+|---|---|---|
+| `set speed 0.3` | speed, 0.1 to 0.5 m/s | 0.3 m/s |
+| `slow`, `fast` | speed 0.2 or 0.4 m/s | |
+| `slower`, `faster` | change the speed by 0.1 m/s | |
+| `set distance 1 m` | default distance | 1 m |
+| `set angle 90 deg` | default turning angle | 90 degrees |
+| `set delay 1 s` | pause after every robot command, at most 10 s | none |
+
+### Flow
+
+| Command | Effect |
+|---|---|
+| `wait 1 s`, `delay 1 s` | single pause, at most 10 s |
+| `repeat 3 { ... }` | repeat, can be nested |
+| `# text` | comment |
+
+Commands are not case-sensitive.
+
+### Details
+
+`move` and `turn` send `Move(vx, vy, vyaw)`, with positive values for forward, left
+and turning left. `Move` is resent every 0.1 s until the time is up, followed by `StopMove()`. For
 `move` the time is the distance divided by the speed, for `turn` it follows from the
 angle at 0.5 rad/s. Distances and angles are therefore approximate. Each movement
 takes at most 10 s, so a turn is limited to about 286 degrees. A warning is shown
