@@ -172,3 +172,8 @@ lay down
 ## Xclip only for copy Readme.md
 
     xclip -selection clipboard README.md
+
+## Lizenz
+
+GNU Affero General Public License, Version 3 oder jede spätere Version
+(`AGPL-3.0-or-later`), siehe `LICENSE`.

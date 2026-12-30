@@ -1,8 +1,10 @@
 [project]
 name = "go2com"
 version = "0.1.0"
-description = "Add your description here"
+description = "Kleine Kommandosprache (DSL) zur Steuerung des Unitree Go2"
 readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
 authors = [
     { name = "Jeffrey Scherling", email = "jeffrey.scherling@gmail.com" }
 ]
