@@ -1,4 +1,5 @@
 import math
+import sys
 import time
 from functools import wraps
 from pathlib import Path
@@ -139,4 +140,11 @@ class Go2Interpreter(Interpreter):
 
 def run(source, robot):
     tree = parser.parse(source)  # erst alles prüfen, dann bewegen
-    Go2Interpreter(robot).visit(tree)
+    try:
+        Go2Interpreter(robot).visit(tree)
+    except BaseException:  # auch Strg+C: Roboter vor dem Abbruch anhalten
+        try:
+            robot.stop()
+        except Exception as e:
+            print(f"Warnung: Anhalten fehlgeschlagen: {e}", file=sys.stderr)
+        raise

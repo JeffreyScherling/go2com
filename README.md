@@ -11,6 +11,18 @@ geschrieben in Python mit Lark, verwaltet mit uv.
     uv run go2com demo.go2                        # Trockenlauf
     uv run go2com demo.go2 --interface enp3s0     # echter Roboter
 
+Das SDK (`unitree_sdk2_python`) installiert uv automatisch mit, dafür wird `git`
+benötigt. `enp3s0` durch die Netzwerkkarte ersetzen, an der der Go2 hängt
+(anzeigen mit `ip addr`). Ist kein Roboter erreichbar, bricht das Programm nach
+etwa 20 s mit Code 3102 ab.
+
+## Tests
+
+    uv run pytest
+
+Die Tests nutzen eine simulierte Uhr und ein nachgebautes SDK, sie bewegen nie
+einen echten Roboter.
+
 ## Befehle
 
 | Befehl | Wirkung |
