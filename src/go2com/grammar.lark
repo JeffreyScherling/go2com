@@ -1,4 +1,4 @@
-// Einheiten: Strecke in m, Winkel in Grad, Tempo in m/s, Drehtempo in Grad/s
+// Einheiten: Strecke in m, Winkel in Grad, Tempo in m/s, Drehtempo in Grad/s, Pausen in s
 start: statement*
 
 ?statement: "stand"i "up"i                  -> stand_up
@@ -26,11 +26,11 @@ start: statement*
           | "show"i "speed"i                -> show_speed
           | "show"i "turn"i "speed"i        -> show_turn_speed
           | "set"i "distance"i NUMBER       -> set_distance
-          | "set"i "delay"i NUMBER "s"i     -> set_delay
+          | "set"i "delay"i NUMBER          -> set_delay
           | "set"i "angle"i NUMBER          -> set_angle
           | "move"i DIRECTION [NUMBER]      -> move
           | "turn"i SIDE [NUMBER]           -> turn
-          | "wait"i NUMBER "s"i             -> wait
+          | "wait"i NUMBER                  -> wait
           | "repeat"i INT "{" statement* "}" -> repeat
 
 DIRECTION: "forward"i | "backward"i | "left"i | "right"i

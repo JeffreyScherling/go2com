@@ -1,6 +1,6 @@
 # Demo
 set distance 1
-set delay 1 s
+set delay 1
 set angle 90
 stand up
 balance stand         # vor dem Laufen nötig

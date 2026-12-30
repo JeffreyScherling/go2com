@@ -70,11 +70,11 @@ def test_robot_error(cli, client, capsys):
 
 def test_ctrl_c(cli, clock):
     clock.interrupt_at = 1
-    assert cli("wait 5 s") == 130
+    assert cli("wait 5") == 130
 
 
 @pytest.mark.parametrize("signum", [signal.SIGTERM, signal.SIGHUP])
-@pytest.mark.parametrize("script", ["balance stand move forward hello", "wait 5 s hello"])
+@pytest.mark.parametrize("script", ["balance stand move forward hello", "wait 5 hello"])
 def test_kill_stops_robot(cli, client, clock, script, signum):
     signal.signal(signum, signal.SIG_DFL)
     clock.interrupt_at, clock.signal = 1.5, signum
@@ -96,7 +96,7 @@ def test_second_signal_does_not_disturb_stopping(cli, client, clock, monkeypatch
         return stop()
     monkeypatch.setattr(client, "StopMove", disturbed_stop)
     with pytest.raises(SystemExit) as e:
-        cli("wait 5 s", "--interface", "test")
+        cli("wait 5", "--interface", "test")
     assert e.value.code == 128 + signal.SIGHUP
     assert client.names == ["StopMove"]
 
@@ -104,7 +104,7 @@ def test_second_signal_does_not_disturb_stopping(cli, client, clock, monkeypatch
 def test_ignored_hangup_stays_ignored(cli, client, clock):
     signal.signal(signal.SIGHUP, signal.SIG_IGN)  # wie unter nohup
     clock.interrupt_at, clock.signal = 1, signal.SIGHUP
-    assert cli("wait 2 s hello", "--interface", "test") == 0
+    assert cli("wait 2 hello", "--interface", "test") == 0
     assert client.names == ["Hello"]
 
 
