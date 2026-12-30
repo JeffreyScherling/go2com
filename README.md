@@ -3,6 +3,20 @@
 A small command language (DSL) for controlling the Unitree Go2,
 written in Python with Lark, managed with uv.
 
+## ⚠️ WARNING AND DISCLAIMER
+
+> **This software is still under development and has not been tested on the real robot yet.**
+> It moves a real machine. The robot can behave unexpectedly, fall, collide or fail to stop,
+> and can injure people or damage itself and other objects.
+>
+> **Use at your own risk.** The software is provided "as is", without warranty of any kind. To
+> the extent permitted by applicable law, the author is not liable for any damage arising from
+> its use, including damage to the robot, other property, data or persons. See also sections 15
+> to 17 of the [license](LICENSE).
+>
+> Check every script in a dry run first, keep people and animals away, leave enough free space
+> and keep the remote control ready for the emergency stop.
+
 ## Getting Started
 
 **1. Set up** once, on the PC in the project folder (requires `git` and `uv`):
