@@ -77,6 +77,8 @@ These do not move the robot and always start with `set`.
 | `set speed step 0.05` | change the step of `slower` and `faster` | 0.1 m/s |
 | `set distance 1 m` | default distance | 1 m |
 | `set angle 90 deg` | default turning angle | 90 degrees |
+| `set range_speed 5 m` | maximum distance of a single `move` | what fits into 10 s |
+| `set range_turn 360 deg` | maximum angle of a single `turn` | what fits into 10 s |
 | `set delay 1 s` | pause after every robot command, at most 10 s | none |
 
 ### Speed Levels
@@ -111,7 +113,9 @@ Commands are not case-sensitive. Speeds and angles can have up to two decimal pl
 and turning left. `Move` is resent every 0.1 s until the time is up, followed by `StopMove()`. For
 `move` the time is the distance divided by the speed, for `turn` it follows from the
 angle and the turning speed. Distances and angles are therefore approximate. Each movement
-takes at most 10 s, so a turn is limited to 180 degrees at the default turning speed. A warning is shown
+takes at most 10 s, so a turn is limited to 180 degrees at the default turning speed.
+`set range_speed` and `set range_turn` replace this limit by a maximum distance or angle
+per command; the movement may then take longer than 10 s. A warning is shown
 whenever a speed, a pause or a movement is limited.
 
 Walking and turning speed always stay between their min and max. If a command asks for anything else, the
@@ -141,7 +145,8 @@ Rules:
 - Commands are in English, scripts end in `.go2`.
 - No command combinations for now: one Go2Com command triggers at most one Go2
   command. Exception: `move` and `turn` end with `StopMove`.
-- Safety first: keep the duration limit and the default speed limits (only a
+- Safety first: keep the duration limit (only replaced by
+  `set range_speed`/`range_turn`) and the default speed limits (only a
   script changes them, with `set min_speed`/`max_speed` and
   `set min_turn`/`max_turn`), `StopMove` after every
   movement, no jumps or flips without asking first.

@@ -22,7 +22,7 @@ TURN_SPEED = 18.0    # Grad/s, also 90 Grad in 5 s
 SLOW_TURN, FAST_TURN = 12.0, 24.0
 MIN_TURN_SPEED, MAX_TURN_SPEED = 6.0, 36.0  # Startwerte, im Skript änderbar
 DEFAULT_ANGLE = 90.0  # Grad
-MAX_DURATION = 10.0  # s pro Befehl
+MAX_DURATION = 10.0  # s pro Befehl, bei Bewegungen durch range_* ersetzbar
 
 
 class ScriptError(Exception):
@@ -74,6 +74,8 @@ class Go2Interpreter(Interpreter):
         self.speed = DEFAULT_SPEED
         self.slowest, self.fastest = MIN_SPEED, MAX_SPEED
         self.step = STEP
+        self.max_distance = None  # m, ohne `set range_speed` gilt MAX_DURATION
+        self.max_angle = None  # Grad, ohne `set range_turn` gilt MAX_DURATION
         self.turn_rate = TURN_SPEED
         self.turn_slowest, self.turn_fastest = MIN_TURN_SPEED, MAX_TURN_SPEED
         self.levels = {
@@ -169,6 +171,12 @@ class Go2Interpreter(Interpreter):
     def speed_step(self, tree):
         self.step = _round(tree.children[0])
 
+    def range_speed(self, tree):
+        self.max_distance = _round(tree.children[0])
+
+    def range_turn(self, tree):
+        self.max_angle = _round(tree.children[0])
+
     def set_turn_speed(self, tree):
         self._set_turn_speed(tree, tree.children[0])
 
@@ -201,10 +209,8 @@ class Go2Interpreter(Interpreter):
         v = self.speed
         vx, vy = {"forward": (v, 0), "backward": (-v, 0),
                   "left": (0, v), "right": (0, -v)}[direction.lower()]
-        seconds = distance / v  # ohne Rückmeldung, Strecke nur ungefähr
-        if seconds > MAX_DURATION:
-            print(f"Warnung: {distance} m gekürzt auf {v * MAX_DURATION:.1f} m")
-        self._drive(vx, vy, 0, min(seconds, MAX_DURATION))
+        distance = self._limit_way(tree, distance, v, self.max_distance, "m")
+        self._drive(vx, vy, 0, distance / v)  # ohne Rückmeldung nur ungefähr
 
     @with_delay
     def turn(self, tree):
@@ -212,11 +218,8 @@ class Go2Interpreter(Interpreter):
         angle = self.angle if angle is None else _round(angle)
         rate = round(math.radians(self.turn_rate), 5)  # rad/s
         w = rate if side.lower() == "left" else -rate
-        seconds = math.radians(angle) / rate  # Winkel nur ungefähr
-        if seconds > MAX_DURATION:
-            limit = math.degrees(rate * MAX_DURATION)
-            print(f"Warnung: {angle:g} Grad gekürzt auf {limit:.0f} Grad")
-        self._drive(0, 0, w, min(seconds, MAX_DURATION))
+        angle = self._limit_way(tree, angle, self.turn_rate, self.max_angle, "Grad")
+        self._drive(0, 0, w, math.radians(angle) / rate)  # Winkel nur ungefähr
 
     def wait(self, tree):
         self.clock.sleep(self._limit_pause(tree.children[0]))
@@ -240,6 +243,17 @@ class Go2Interpreter(Interpreter):
     def _limit_turn_speed(self, tree, value):
         return _clamp(tree, "Drehtempo", "Grad/s", value,
                       self.turn_slowest, self.turn_fastest)
+
+    def _limit_way(self, tree, way, speed, limit, unit):
+        """Strecke oder Winkel auf range_* begrenzen, ohne range_* auf 10 s."""
+        reason = "range_speed" if unit == "m" else "range_turn"
+        if limit is None:
+            limit = round(speed * MAX_DURATION, 2)
+            reason = f"höchstens {MAX_DURATION:g} s"
+        if way > limit:
+            print(f"Warnung: Zeile {tree.meta.line}: {way:g} {unit} gekürzt auf "
+                  f"{limit:g} {unit} ({reason})")
+        return min(way, limit)
 
     def _limit_pause(self, value):
         seconds = float(value)
@@ -318,6 +332,13 @@ class ScriptCheck(Interpreter):
         if _round(tree.children[0]) == 0:
             raise ScriptError(f"Zeile {tree.meta.line}: Die Schrittweite muss "
                               "mindestens 0.01 m/s sein.")
+
+    def range_speed(self, tree):
+        if _round(tree.children[0]) == 0:
+            raise ScriptError(f"Zeile {tree.meta.line}: `{tree.data}` muss "
+                              "mindestens 0.01 sein.")
+
+    range_turn = range_speed
 
     def _check_turn_limits(self, tree):
         self._check_limits(tree, "Drehtempogrenzen", "Grad/s",
