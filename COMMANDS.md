@@ -85,7 +85,25 @@ Only at the prompt, not in scripts:
 | `./start.bash -i fast` | interactive mode, dry run without waiting times; also with `dry` |
 | `./start.bash -i robot` | interactive mode, **moves the real robot**, asks first |
 
-The settings of `start.bash` are explained in [README.md](README.md#starting-with-startbash).
+Replace `enp3s0` with the network interface the Go2 is connected to (list them with `ip addr`).
+If no robot can be reached, the program aborts with code 3102 after about 20 s.
+
+### Settings of start.bash
+
+`start.bash` works on the PC and on the robot. It never installs anything, it only uses what is
+already there.
+
+The settings are at the top of `start.bash`:
+
+| Setting | Preset | Meaning |
+|---|---|---|
+| `SCRIPT` | `5_demo` | script from `scripts/` or with its path, `-i` for the interactive mode |
+| `MODE` | `fast` | `fast`: dry run without waiting times, `dry`: dry run in real time, `robot`: **moves the real robot** |
+| `INTERFACE` | `auto` | network interface to the robot, `auto` looks for an address `192.168.123.x` |
+| `CONFIRM` | `yes` | ask before the mode `robot` whether there is enough space and the emergency stop is ready |
+| `PYTHON` | `auto` | Python to use, `auto` finds the right one on the PC and on the robot |
+
+Speed, distance, angle and pauses are set in the script.
 
 ## Setting Up
 

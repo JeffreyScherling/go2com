@@ -5,47 +5,24 @@ written in Python with Lark, managed with uv.
 
 ## Getting Started
 
-    uv run go2com 5_demo                            # dry run
-    uv run go2com 5_demo --no-wait                  # dry run without waiting times
-    uv run go2com 5_demo --interface enp3s0         # real robot
+**1. Set up** once, on the PC in the project folder (requires `git` and `uv`):
 
-Without a script, Go2Com starts in interactive mode, see below.
+    uv sync
 
-The easiest way is `start.bash`, it works on the PC and on the robot, see "Starting with
-start.bash". All ways to start are listed in [COMMANDS.md](COMMANDS.md#starting).
+On the robot, `./install.bash` does this instead, see "Running on the Robot via SSH".
+
+**2. Work with it:**
+
+    uv run go2com               # interactive mode, enter single commands
+    uv run go2com 5_demo        # run the script scripts/5_demo.go2
+
+Both are dry runs, nothing moves. All other ways to start, also on the real robot, are listed in
+[COMMANDS.md](COMMANDS.md#starting).
 
 Scripts are in the folder `scripts/` and must end in `.go2`. On the command line, both the
 folder and the extension can be left out. A script elsewhere is started with its path.
 
-uv installs the SDK (`unitree_sdk2_python`) automatically, which requires `git`.
-Replace `enp3s0` with the network interface the Go2 is connected to (list them
-with `ip addr`). If no robot can be reached, the program aborts with code 3102
-after about 20 s.
-
-## Starting with start.bash
-
-    ./start.bash                 # with the settings in the file
-    ./start.bash 5_demo robot      # script and mode only for this call
-
-`start.bash` never installs anything, it only uses what is already there. On the PC, run
-`uv sync` once before, on the robot `./install.bash`.
-
-The settings are at the top of `start.bash`:
-
-| Setting | Preset | Meaning |
-|---|---|---|
-| `SCRIPT` | `5_demo` | script from `scripts/` or with its path, `-i` for the interactive mode |
-| `MODE` | `fast` | `fast`: dry run without waiting times, `dry`: dry run in real time, `robot`: **moves the real robot** |
-| `INTERFACE` | `auto` | network interface to the robot, `auto` looks for an address `192.168.123.x` |
-| `CONFIRM` | `yes` | ask before the mode `robot` whether there is enough space and the emergency stop is ready |
-| `PYTHON` | `auto` | Python to use, `auto` finds the right one on the PC and on the robot |
-
-Speed, distance, angle and pauses are set in the script.
-
 ## Interactive Mode
-
-    uv run go2com                 # dry run
-    ./start.bash -i robot         # real robot, asks first
 
 ```
 go2> stand up
