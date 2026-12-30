@@ -27,8 +27,9 @@ Go2Com works completely in the dry run, all 222 tests pass.
 - Speed levels are `min`, `slow`, `normal`, `fast` and `max`, with `_speed` for `move`
   and `_turn` for `turn`. With a number, `set slow_speed 0.15` changes the stored
   value, not the current speed (which is only adjusted to stay within the limits).
-- Turning speed has its own limits (10 to 60 deg/s by default), changeable like the
-  speed limits. The maximum duration of 10 s per movement stays fixed.
+- `normal_turn` is 18 deg/s, so 90 degrees take 5 s. The other turning levels have the
+  same ratios as the walking levels: 6, 12 and 24 deg/s; the maximum is 36 deg/s. The
+  limits are changeable like the speed limits. The maximum duration of 10 s per movement stays fixed.
 - Settings are only changed with `set` in front (`set slow_speed`, not `slow_speed`).
 - License "version 3 or later" instead of version 3 only.
 - `.md` files are in English; program output, code comments and commit messages in German.

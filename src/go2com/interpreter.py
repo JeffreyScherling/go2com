@@ -18,9 +18,9 @@ MIN_SPEED = 0.1      # Startwerte der Grenzen, im Skript änderbar
 MAX_SPEED = 0.4
 SLOW, FAST, STEP = 0.2, 0.4, 0.1
 DEFAULT_DISTANCE = 1.0  # m
-TURN_SPEED = 28.65   # Grad/s, entspricht 0.5 rad/s
-SLOW_TURN, FAST_TURN = 20.0, 40.0
-MIN_TURN_SPEED, MAX_TURN_SPEED = 10.0, 60.0  # Startwerte, im Skript änderbar
+TURN_SPEED = 18.0    # Grad/s, also 90 Grad in 5 s
+SLOW_TURN, FAST_TURN = 12.0, 24.0
+MIN_TURN_SPEED, MAX_TURN_SPEED = 6.0, 36.0  # Startwerte, im Skript änderbar
 DEFAULT_ANGLE = 90.0  # Grad
 MAX_DURATION = 10.0  # s pro Befehl
 
@@ -210,7 +210,7 @@ class Go2Interpreter(Interpreter):
     def turn(self, tree):
         side, angle = tree.children
         angle = self.angle if angle is None else _round(angle)
-        rate = round(math.radians(self.turn_rate), 4)  # rad/s
+        rate = round(math.radians(self.turn_rate), 5)  # rad/s
         w = rate if side.lower() == "left" else -rate
         seconds = math.radians(angle) / rate  # Winkel nur ungefähr
         if seconds > MAX_DURATION:

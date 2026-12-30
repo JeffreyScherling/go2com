@@ -71,7 +71,7 @@ These do not move the robot and always start with `set`.
 | Command | Effect | Default |
 |---|---|---|
 | `set speed 0.3` | walking speed within its limits | 0.3 m/s |
-| `set turn speed 45 deg/s` | turning speed within its limits | 28.65 deg/s (0.5 rad/s) |
+| `set turn speed 30 deg/s` | turning speed within its limits | 18 deg/s (90 degrees in 5 s) |
 | `set speed slower` | -0.1 m/s (one step) | |
 | `set speed faster` | +0.1 m/s (one step) | |
 | `set speed step 0.05` | change the step of `slower` and `faster` | 0.1 m/s |
@@ -83,14 +83,14 @@ These do not move the robot and always start with `set`.
 
 | Level | For `move` | Default | For `turn` | Default |
 |---|---|---|---|---|
-| lower limit | `set min_speed` | 0.1 m/s | `set min_turn` | 10 deg/s |
-| slow | `set slow_speed` | 0.2 m/s | `set slow_turn` | 20 deg/s |
-| normal | `set normal_speed` | 0.3 m/s | `set normal_turn` | 28.65 deg/s |
-| fast | `set fast_speed` | 0.4 m/s | `set fast_turn` | 40 deg/s |
-| upper limit | `set max_speed` | 0.4 m/s | `set max_turn` | 60 deg/s |
+| lower limit | `set min_speed` | 0.1 m/s | `set min_turn` | 6 deg/s |
+| slow | `set slow_speed` | 0.2 m/s | `set slow_turn` | 12 deg/s |
+| normal | `set normal_speed` | 0.3 m/s | `set normal_turn` | 18 deg/s |
+| fast | `set fast_speed` | 0.4 m/s | `set fast_turn` | 24 deg/s |
+| upper limit | `set max_speed` | 0.4 m/s | `set max_turn` | 36 deg/s |
 
 Without a value, the robot uses this level from now on. With a value, only the level
-itself is changed: `set slow_speed 0.15`, `set slow_turn 15 deg/s`.
+itself is changed: `set slow_speed 0.15`, `set slow_turn 10 deg/s`.
 
 ### Flow
 
@@ -111,7 +111,7 @@ Commands are not case-sensitive. Speeds and angles can have up to two decimal pl
 and turning left. `Move` is resent every 0.1 s until the time is up, followed by `StopMove()`. For
 `move` the time is the distance divided by the speed, for `turn` it follows from the
 angle and the turning speed. Distances and angles are therefore approximate. Each movement
-takes at most 10 s, so a turn is limited to about 286 degrees at the default turning speed. A warning is shown
+takes at most 10 s, so a turn is limited to 180 degrees at the default turning speed. A warning is shown
 whenever a speed, a pause or a movement is limited.
 
 Walking and turning speed always stay between their min and max. If a command asks for anything else, the
