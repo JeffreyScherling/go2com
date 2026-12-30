@@ -89,10 +89,30 @@ def test_pauses(go2, clock, script, seconds):
 
 
 @pytest.mark.parametrize("script, warning", [
-    ("set speed 9", "Tempo 9 m/s auf 0.4 m/s begrenzt"),
-    ("set speed 0", "Tempo 0 m/s auf 0.1 m/s begrenzt"),
-    ("set speed 0.4 set speed faster", "Tempo 0.5 m/s auf 0.4 m/s begrenzt"),
-    ("set speed 0.1 set speed slower", "Tempo 0 m/s auf 0.1 m/s begrenzt"),
+    ("set speed 9",
+     "Zeile 1 falsch konfiguriert: Tempo 9 m/s liegt nicht zwischen "
+     "min. 0.1 und max. 0.4 m/s. Es gilt 0.4 m/s."),
+    ("set speed 0",
+     "Zeile 1 falsch konfiguriert: Tempo 0 m/s liegt nicht zwischen "
+     "min. 0.1 und max. 0.4 m/s. Es gilt 0.1 m/s."),
+    ("set speed 0.4\nset speed faster",
+     "Zeile 2 falsch konfiguriert: Tempo 0.5 m/s liegt nicht zwischen "
+     "min. 0.1 und max. 0.4 m/s. Es gilt 0.4 m/s."),
+    ("set speed 0.1\nset speed slower",
+     "Zeile 2 falsch konfiguriert: Tempo 0 m/s liegt nicht zwischen "
+     "min. 0.1 und max. 0.4 m/s. Es gilt 0.1 m/s."),
+    ("set speed max 0.8\nset speed 1",
+     "Zeile 2 falsch konfiguriert: Tempo 1 m/s liegt nicht zwischen "
+     "min. 0.1 und max. 0.8 m/s. Es gilt 0.8 m/s."),
+    ("set speed max 0.2",
+     "Zeile 1 falsch konfiguriert: Tempo 0.3 m/s liegt nicht zwischen "
+     "min. 0.1 und max. 0.2 m/s. Es gilt 0.2 m/s."),
+    ("set speed min 0.35",
+     "Zeile 1 falsch konfiguriert: Tempo 0.3 m/s liegt nicht zwischen "
+     "min. 0.35 und max. 0.4 m/s. Es gilt 0.35 m/s."),
+    ("set speed max 0.3\nset speed fast",
+     "Zeile 2 falsch konfiguriert: Tempo 0.4 m/s liegt nicht zwischen "
+     "min. 0.1 und max. 0.3 m/s. Es gilt 0.3 m/s."),
     ("wait 12 s", "Pause 12 s gekürzt auf 10 s"),
     ("set delay 60 s", "Pause 60 s gekürzt auf 10 s"),
 ])

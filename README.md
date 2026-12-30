@@ -104,6 +104,9 @@ angle at 0.5 rad/s. Distances and angles are therefore approximate. Each movemen
 takes at most 10 s, so a turn is limited to about 286 degrees. A warning is shown
 whenever a speed, a pause or a movement is limited.
 
+The speed always stays between min and max. If a command asks for anything else, the
+nearest limit applies and a warning names the misconfigured line and both limits.
+
 `balance stand` is required for every `move` and `turn`, even at the start of a
 script. After `stand up` it is needed only once and applies to all following
 movements, even after `sit down` and `rise sit`. It is needed again only after

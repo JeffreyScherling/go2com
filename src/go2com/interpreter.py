@@ -92,7 +92,7 @@ class Go2Interpreter(Interpreter):
         self.robot.stop()
 
     def set_speed(self, tree):
-        self._set_speed(float(tree.children[0]))
+        self._set_speed(tree, float(tree.children[0]))
 
     def show_speed(self, tree):
         print(f"Tempo: {self.speed:g} m/s (min. {self.slowest:g}, max. {self.fastest:g})")
@@ -107,36 +107,36 @@ class Go2Interpreter(Interpreter):
         self.angle = float(tree.children[0])
 
     def normal(self, tree):
-        self._set_speed(DEFAULT_SPEED)
+        self._set_speed(tree, DEFAULT_SPEED)
 
     def slow(self, tree):
-        self._set_speed(SLOW)
+        self._set_speed(tree, SLOW)
 
     def fast(self, tree):
-        self._set_speed(FAST)
+        self._set_speed(tree, FAST)
 
     # Mit Zahl die Grenze ändern, ohne Zahl mit diesem Tempo fahren
     def min_speed(self, tree):
         value, = tree.children
         if value is None:
-            self._set_speed(self.slowest)
+            self._set_speed(tree, self.slowest)
         else:
             self.slowest = _limit(value)
-            self._set_speed(self.speed)
+            self._set_speed(tree, self.speed)
 
     def max_speed(self, tree):
         value, = tree.children
         if value is None:
-            self._set_speed(self.fastest)
+            self._set_speed(tree, self.fastest)
         else:
             self.fastest = _limit(value)
-            self._set_speed(self.speed)
+            self._set_speed(tree, self.speed)
 
     def slower(self, tree):
-        self._set_speed(self.speed - STEP)
+        self._set_speed(tree, self.speed - STEP)
 
     def faster(self, tree):
-        self._set_speed(self.speed + STEP)
+        self._set_speed(tree, self.speed + STEP)
 
     @with_delay
     def move(self, tree):
@@ -170,11 +170,14 @@ class Go2Interpreter(Interpreter):
             for statement in body:
                 self.visit(statement)
 
-    def _set_speed(self, value):
+    def _set_speed(self, tree, value):
+        """Einzige Stelle, die das Tempo setzt: immer zwischen min und max."""
         value = round(value, 2)
         self.speed = max(self.slowest, min(value, self.fastest))
         if self.speed != value:
-            print(f"Warnung: Tempo {value:g} m/s auf {self.speed:g} m/s begrenzt")
+            print(f"Warnung: Zeile {tree.meta.line} falsch konfiguriert: Tempo "
+                  f"{value:g} m/s liegt nicht zwischen min. {self.slowest:g} und "
+                  f"max. {self.fastest:g} m/s. Es gilt {self.speed:g} m/s.")
 
     def _limit_pause(self, value):
         seconds = float(value)
