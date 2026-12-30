@@ -74,14 +74,14 @@ Only at the prompt, not in scripts:
 
 | Start | Meaning |
 |---|---|
-| `uv run go2com demo` | run a script, dry run in real time |
-| `uv run go2com demo --no-wait` | run a script, dry run without waiting times |
-| `uv run go2com demo --interface enp3s0` | run a script, **moves the real robot** |
+| `uv run go2com 5_demo` | run a script, dry run in real time |
+| `uv run go2com 5_demo --no-wait` | run a script, dry run without waiting times |
+| `uv run go2com 5_demo --interface enp3s0` | run a script, **moves the real robot** |
 | `uv run go2com` | interactive mode, dry run; also with `--no-wait` or `--interface enp3s0` |
-| `./start.bash` | use the settings at the top of `start.bash` (preset: `demo`, `fast`) |
-| `./start.bash demo fast` | run a script, dry run without waiting times |
-| `./start.bash demo dry` | run a script, dry run in real time |
-| `./start.bash demo robot` | run a script, **moves the real robot**, asks first |
+| `./start.bash` | use the settings at the top of `start.bash` (preset: `5_demo`, `fast`) |
+| `./start.bash 5_demo fast` | run a script, dry run without waiting times |
+| `./start.bash 5_demo dry` | run a script, dry run in real time |
+| `./start.bash 5_demo robot` | run a script, **moves the real robot**, asks first |
 | `./start.bash -i fast` | interactive mode, dry run without waiting times; also with `dry` |
 | `./start.bash -i robot` | interactive mode, **moves the real robot**, asks first |
 

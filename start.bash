@@ -2,12 +2,12 @@
 # Startet Go2Com auf dem PC oder direkt auf dem Roboter. Installiert nichts.
 #
 #   ./start.bash                 mit den Einstellungen unten
-#   ./start.bash demo fast       Skript und Modus nur für diesen Aufruf ändern
+#   ./start.bash 5_demo fast       Skript und Modus nur für diesen Aufruf ändern
 #   ./start.bash -i fast         Befehle einzeln eingeben (interaktiver Modus)
 
 # ---------------------------- Einstellungen ----------------------------
 
-SCRIPT="demo"        # Skript aus dem Ordner scripts oder mit vollem Pfad
+SCRIPT="5_demo"      # Skript aus dem Ordner scripts oder mit vollem Pfad
                      # -i     interaktiver Modus: Befehle einzeln eingeben
 
 MODE="fast"          # fast   Trockenlauf ohne Wartezeiten

@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 Go2Com is a small command language (DSL) for the Unitree Go2 robot, written with Lark, managed with uv.
-Program output, code comments and commit messages are in German, the commands of the language in English. Scripts end in `.go2` and are in `scripts/`: `demo.go2` is the example, `1_` to `4_` are for the first tests on the robot.
+Program output, code comments and commit messages are in German, the commands of the language in English. Scripts end in `.go2` and are in `scripts/`: `5_demo.go2` is the example, `1_` to `4_` are for the first tests on the robot.
 
 ## Current Status
 
@@ -14,8 +14,8 @@ Program output, code comments and commit messages are in German, the commands of
 ## Commands
 
 ```bash
-uv run go2com demo --no-wait                # dry run, finishes immediately
-uv run go2com demo                          # dry run in real time (about 24 s)
+uv run go2com 5_demo --no-wait                # dry run, finishes immediately
+uv run go2com 5_demo                          # dry run in real time (about 24 s)
 uv run go2com                               # interactive mode, dry run
 uv run pytest                               # all tests
 uv run pytest tests/test_interpreter.py::test_nested_repeat   # single test

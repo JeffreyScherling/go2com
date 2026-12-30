@@ -40,4 +40,4 @@ paths:
 ## Before Finishing
 
 - Run `uv run pytest`, all tests must pass.
-- For changes to the language or the output, also look at `uv run go2com demo --no-wait`.
+- For changes to the language or the output, also look at `uv run go2com 5_demo --no-wait`.

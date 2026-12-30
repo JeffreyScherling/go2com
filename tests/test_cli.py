@@ -6,7 +6,7 @@ import pytest
 
 from go2com import main
 
-DEMO = Path(__file__).parent.parent / "scripts" / "demo.go2"
+DEMO = Path(__file__).parent.parent / "scripts" / "5_demo.go2"
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def test_dry_run_never_touches_robot(cli, client, capsys):
     assert client.calls == []
 
 
-@pytest.mark.parametrize("script", sorted(DEMO.parent.glob("[1-9]_*.go2")), ids=lambda p: p.stem)
+@pytest.mark.parametrize("script", sorted(DEMO.parent.glob("[1-4]_*.go2")), ids=lambda p: p.stem)
 def test_robot_test_scripts(cli, client, capsys, script):
     assert cli(script.read_text(encoding="utf-8"), "--interface", "test") == 0
     assert capsys.readouterr().out == ""  # keine Warnungen

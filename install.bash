@@ -108,4 +108,4 @@ if [ -d dds-build ]; then
     fi
 fi
 
-printf '\nFertig. Trockenlauf: ./start.bash demo fast\n'
+printf '\nFertig. Trockenlauf: ./start.bash 5_demo fast\n'
