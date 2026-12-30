@@ -32,7 +32,6 @@ start: statement*
           | "move"i DIRECTION [NUMBER "m"i] -> move
           | "turn"i SIDE [NUMBER ("deg"i|"°")] -> turn
           | "wait"i NUMBER "s"i             -> wait
-          | "delay"i NUMBER "s"i            -> wait
           | "repeat"i INT "{" statement* "}" -> repeat
 
 _deg_per_s: ("deg"i|"°") "/" "s"i

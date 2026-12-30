@@ -86,7 +86,7 @@ def test_motion_is_limited_with_warning(go2, clock, capsys, script, seconds):
 
 @pytest.mark.parametrize("script, seconds", [
     ("wait 2 s", 2),
-    ("delay 2s", 2),
+    ("wait 2s", 2),
     ("wait 60 s", 10),
     ("set delay 1 s stop stop", 2),
     ("set delay 60 s stop", 10),
@@ -339,6 +339,7 @@ def test_nested_repeat(go2, client):
     "stand up set speed slow", "stand up set turn speed min", "stand up slow_speed",
     "stand up set range_move", "stand up set range_speed 1 m", "stand up set range_turn 90 m",
     "stand up set slow_turn 20", "stand up set slow_speed 20 deg/s",
+    "stand up delay 1 s",  # nur `wait` oder `set delay`
     "stand up slow", "stand up normal", "stand up fast",
     "stand up slower", "stand up faster", "stand up min", "stand up max", "stand up speed 0.3",
     "stand up set turn speed 30", "stand up set turn speed 30 deg",

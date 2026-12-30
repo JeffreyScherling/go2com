@@ -54,7 +54,7 @@ changed, e.g. `set slow_speed 0.15` or `set slow_turn 10 deg/s`.
 
 | Command | Effect |
 |---|---|
-| `wait 1 s`, `delay 1 s` | single pause, at most 10 s |
+| `wait 1 s` | single pause, at most 10 s |
 | `repeat 3 { ... }` | repeat, can be nested |
 | `show speed` | show the walking speed and its limits |
 | `show turn speed` | show the turning speed and its limits |
