@@ -1,5 +1,5 @@
 # Status
-2026_12_30 de61c4c
+2026_12_30 9dab9a3
 
 As of: 2026-12-30, version 0.1.0
 
@@ -56,32 +56,18 @@ Go2Com works completely in the dry run, all 264 tests pass.
 
 ## Running on the Robot via SSH
 
-The robot is reachable by IP over Wi-Fi and is used via SSH or a tablet. Go2Com is to run on
-its internal computer, because the SDK looks for the robot in the internal network
-`192.168.123.x`.
+The setup and the notes for running are in `README.md`, section "Running on the Robot via SSH".
 
-Known:
-
-- The tests pass with Python 3.8, 3.10 and 3.12 (with the fake SDK).
-- `pyproject.toml` requires Python 3.12, so `uv` and `pip` refuse older versions.
-- `cyclonedds` has no ready-made Linux package for ARM. If the robot has an ARM computer, an
-  installation that is already there must be used, or it must be built from source.
-
-Still to be found out on the robot (read-only, moves nothing):
-
-```
-ssh unitree@<IP> 'uname -m; grep PRETTY /etc/os-release; python3 --version; ip -br addr; python3 -c "import cyclonedds, unitree_sdk2py; print(unitree_sdk2py.__file__)"; python3 -c "import lark; print(lark.__version__)"; pip3 list 2>/dev/null | grep -iE "cyclone|unitree|lark"; ls -d ~/*cyclone* ~/*unitree* 2>/dev/null; ps aux | grep -i ros | grep -v grep | head -5'
-```
-
-When running it:
-
-- Log in with `ssh` first and start Go2Com in that session, so that it gets the signal to stop
-  when the connection ends.
-- `--interface` needs the interface with the address `192.168.123.18` (according to MYBOTSHOP).
-- Do not start Go2Com with `nohup`, `tmux` or `screen`, otherwise it does not stop when the
-  connection ends. If the Wi-Fi drops, the script continues until the robot notices it.
-- Do not control the robot with the tablet at the same time. Keep the remote control ready for
-  the emergency stop (hold L2 + B, according to MYBOTSHOP).
+- The robot has Ubuntu 20.04.6 LTS and ROS 2 Foxy. It is reachable by IP over Wi-Fi and is used
+  via SSH or a tablet. Go2Com runs on its internal computer, because the SDK looks for the
+  robot in the internal network `192.168.123.x`.
+- Tried on a PC (Intel) with Python 3.8: `cyclonedds` 0.10.2 can be built, Go2Com can be
+  installed, loads the real SDK and reports code 3102 without a robot. The tests pass with
+  Python 3.8, 3.10 and 3.12.
+- `pyproject.toml` still requires Python 3.12 because of the newer `cyclonedds` for the PC,
+  hence `--ignore-requires-python` on the robot.
+- Still unknown: whether the setup works on the robot, its processor type, its Python version
+  and the name of the interface.
 
 ## Robot Test
 

@@ -89,6 +89,58 @@ except at the end of the script. Starting values, not yet tested on the real rob
 `move` and `turn` run until their time is up. Add `wait 1` between two movements if the
 robot should pause there.
 
+## Running on the Robot via SSH
+
+Go2Com can run directly on the computer inside the Go2 (Ubuntu 20.04, Python 3.8). There it
+uses `cyclonedds` 0.10.2, which is built from source because there is no ready-made package
+for ARM. Everything is placed in `~/go2`, ROS 2 is not changed. The robot needs internet
+access for the setup. These steps have been tried on a PC with Python 3.8, not yet on the
+robot.
+
+**1. Copy Go2Com**, on the PC in the project folder (replace `<IP>` with the address of the robot):
+
+    ssh unitree@<IP> mkdir -p go2
+    git archive --prefix=go2com/ HEAD | ssh unitree@<IP> tar -x -C go2
+
+**2. Set up**, on the robot after `ssh unitree@<IP>`:
+
+    python3 --version      # should show 3.8
+    sudo apt install git cmake build-essential python3-venv
+    cd ~/go2
+    git clone -b releases/0.10.x https://github.com/eclipse-cyclonedds/cyclonedds
+    cmake -S cyclonedds -B build -DCMAKE_INSTALL_PREFIX=$HOME/go2/dds -DCMAKE_BUILD_TYPE=Release
+    cmake --build build --target install -j2
+    git clone https://github.com/unitreerobotics/unitree_sdk2_python sdk
+    git -C sdk checkout 814556d15970dd2ecf1c9984e845ca02ab07e206
+
+    python3 -m venv venv
+    venv/bin/pip install -U pip
+    CYCLONEDDS_HOME=$HOME/go2/dds venv/bin/pip install --no-binary cyclonedds cyclonedds==0.10.2 lark
+    venv/bin/pip install --no-deps ./sdk
+    venv/bin/pip install --no-deps --ignore-requires-python ./go2com
+
+Keep `~/go2/dds`, it is needed at every start. After changes to Go2Com, repeat step 1 and the
+last command with `--force-reinstall`.
+
+**3. Test the connection**, on the robot:
+
+    cd ~/go2
+    unset LD_LIBRARY_PATH PYTHONPATH CYCLONEDDS_URI   # ROS 2 has its own cyclonedds
+    ip -br addr                                       # find the interface with 192.168.123.18
+    venv/bin/go2com go2com/demo --no-wait
+    echo stop > test.go2
+    venv/bin/go2com test --interface eth0             # only sends StopMove
+
+If the last command prints nothing, the connection works. Only then let the robot stand up.
+
+While the robot moves:
+
+- Keep the remote control ready for the emergency stop (hold L2 + B, according to MYBOTSHOP).
+- Do not control the robot with the tablet or a ROS program at the same time.
+- Start Go2Com in an `ssh` session you have logged in to, not with `nohup`, `tmux` or `screen`.
+  Otherwise it does not stop when the connection ends. If the Wi-Fi drops, the script
+  continues until the robot notices it.
+
 ## Structure
 
     go2com/
