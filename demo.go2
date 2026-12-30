@@ -1,0 +1,14 @@
+# Demo
+set distance 1 m
+set delay 1 s
+set angle 90 deg
+stand up
+balance stand         # vor dem Laufen nötig
+move forward
+move backward
+turn left
+turn right
+stop
+sit down
+rise sit
+lay down

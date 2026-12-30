@@ -1,0 +1,33 @@
+start: statement*
+
+?statement: "stand"i "up"i                  -> stand_up
+          | "lay"i "down"i                  -> lay_down
+          | "sit"i "down"i                  -> sit_down
+          | "rise"i "sit"i                  -> rise_sit
+          | "balance"i "stand"i             -> balance_stand
+          | "stop"i                         -> stop
+          | "hello"i                        -> hello
+          | "set"i "speed"i NUMBER          -> set_speed
+          | "set"i "distance"i NUMBER "m"i  -> set_distance
+          | "set"i "delay"i NUMBER "s"i     -> set_delay
+          | "set"i "angle"i NUMBER ("deg"i|"°") -> set_angle
+          | "slow"i                         -> slow
+          | "fast"i                         -> fast
+          | "slower"i                       -> slower
+          | "faster"i                       -> faster
+          | "move"i DIRECTION [NUMBER "m"i] -> move
+          | "turn"i SIDE [NUMBER ("deg"i|"°")] -> turn
+          | "wait"i NUMBER "s"i             -> wait
+          | "delay"i NUMBER "s"i            -> wait
+          | "repeat"i INT "{" statement* "}" -> repeat
+
+DIRECTION: "forward"i | "backward"i | "left"i | "right"i
+SIDE: "left"i | "right"i
+
+COMMENT: /#[^\n]*/
+
+%import common.NUMBER
+%import common.INT
+%import common.WS
+%ignore WS
+%ignore COMMENT
