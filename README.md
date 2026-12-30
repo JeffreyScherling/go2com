@@ -104,8 +104,11 @@ robot.
 
 **2. Set up**, on the robot after `ssh unitree@<IP>`:
 
-    python3 --version      # should show 3.8
+    python3 --version                # should show 3.8
+    sudo apt update
+    apt install -s git cmake build-essential python3-venv    # trial run, changes nothing
     sudo apt install git cmake build-essential python3-venv
+    unset CMAKE_PREFIX_PATH LD_LIBRARY_PATH PYTHONPATH CYCLONEDDS_URI   # keep ROS 2 out of the build
     cd ~/go2
     git clone -b releases/0.10.x https://github.com/eclipse-cyclonedds/cyclonedds
     cmake -S cyclonedds -B build -DCMAKE_INSTALL_PREFIX=$HOME/go2/dds -DCMAKE_BUILD_TYPE=Release
@@ -118,6 +121,17 @@ robot.
     CYCLONEDDS_HOME=$HOME/go2/dds venv/bin/pip install --no-binary cyclonedds cyclonedds==0.10.2 lark
     venv/bin/pip install --no-deps ./sdk
     venv/bin/pip install --no-deps --ignore-requires-python ./go2com
+
+If the trial run would remove packages or upgrade many ROS packages, stop there. Do not run
+`apt upgrade`, it could change the software of the robot.
+
+`python3-venv` is needed because Ubuntu ships Python without the part that sets up `pip` in a
+new environment (error message "ensurepip is not available"). If it cannot be installed,
+replace the lines `python3 -m venv venv` and `venv/bin/pip install -U pip` with:
+
+    python3 -m venv --without-pip venv
+    curl -fLO https://bootstrap.pypa.io/pip/3.8/get-pip.py
+    venv/bin/python get-pip.py
 
 Keep `~/go2/dds`, it is needed at every start. After changes to Go2Com, repeat step 1 and the
 last command with `--force-reinstall`.

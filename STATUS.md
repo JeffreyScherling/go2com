@@ -1,5 +1,5 @@
 # Status
-2026_12_30 9dab9a3
+2026_12_30 bfb0ba6
 
 As of: 2026-12-30, version 0.1.0
 
@@ -58,16 +58,20 @@ Go2Com works completely in the dry run, all 264 tests pass.
 
 The setup and the notes for running are in `README.md`, section "Running on the Robot via SSH".
 
-- The robot has Ubuntu 20.04.6 LTS and ROS 2 Foxy. It is reachable by IP over Wi-Fi and is used
+- The robot has Ubuntu 20.04.6 LTS, Python 3.8.10, `build-essential` 12.8, cmake 3.16.3, git 2.25.1 and
+  ROS 2 Foxy with its own `cyclonedds` 0.7.0. That version does not fit the SDK (0.10.2), so Go2Com needs its
+  own build and must not load the one from ROS. The robot is reachable by IP over Wi-Fi and is used
   via SSH or a tablet. Go2Com runs on its internal computer, because the SDK looks for the
   robot in the internal network `192.168.123.x`.
-- Tried on a PC (Intel) with Python 3.8: `cyclonedds` 0.10.2 can be built, Go2Com can be
+- Tried on a PC (Intel) with Python 3.8: `cyclonedds` 0.10.2 can be built (its C library also
+  with cmake 3.16.3), Go2Com can be
   installed, loads the real SDK and reports code 3102 without a robot. The tests pass with
   Python 3.8, 3.10 and 3.12.
 - `pyproject.toml` still requires Python 3.12 because of the newer `cyclonedds` for the PC,
   hence `--ignore-requires-python` on the robot.
-- Still unknown: whether the setup works on the robot, its processor type, its Python version
-  and the name of the interface.
+- `python3-venv` is still missing on the robot.
+- Still unknown: whether the setup works on the robot, its processor type and
+  the name of the interface.
 
 ## Robot Test
 
