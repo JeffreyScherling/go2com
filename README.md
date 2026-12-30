@@ -57,7 +57,7 @@ angle divided by the turning speed. Distances and angles are therefore approxima
 
 `set distance` and `set angle` apply to every `move` and `turn` without a value. They are
 also the maximum: `move forward 2` needs `set distance 2` or more beforehand. A
-warning is shown whenever a speed, a pause or a movement is limited.
+warning is shown whenever a speed or a movement is limited.
 
 Walking and turning speed always stay between their min and max. If a command asks for
 anything else, the nearest limit applies and a warning names the misconfigured line and

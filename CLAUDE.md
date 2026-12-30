@@ -31,7 +31,7 @@ No linter is set up.
 
 1. `run()` parses the whole script (`grammar.lark`, LALR). The grammar aliases (`-> stand_up`) are the method names in the Lark `Interpreter` classes.
 2. `ScriptCheck` walks the tree before anything moves and raises `ScriptError` if a posture command is missing before `move`/`turn` or the speed limits are impossible.
-3. `Go2Interpreter` executes, limits speed, distance, angle and pauses (constants at the top of the file) and calls `DryRunRobot` or `Go2Robot`. Both have the same methods. `Go2Robot` uses the `SportClient` from `unitree_sdk2_python`.
+3. `Go2Interpreter` executes, limits speed, distance and angle (constants at the top of the file) and calls `DryRunRobot` or `Go2Robot`. Both have the same methods. `Go2Robot` uses the `SportClient` from `unitree_sdk2_python`.
 
 Easy to miss:
 
@@ -46,7 +46,7 @@ Easy to miss:
 ## Rules
 
 - One Go2Com command triggers at most one Go2 command. Exception: `move` and `turn` end with `StopMove`.
-- Keep the pause limit (`MAX_DURATION`), the default distance and angle (`DEFAULT_DISTANCE`, `DEFAULT_ANGLE`, also the maximum per command) and the default speed limits (`min` and `max` in `SPEED_LEVELS` and `TURN_LEVELS`). Only a script changes them. Report every limiting as a warning.
+- Keep the default distance and angle (`DEFAULT_DISTANCE`, `DEFAULT_ANGLE`, also the maximum per command) and the default speed limits (`min` and `max` in `SPEED_LEVELS` and `TURN_LEVELS`). Only a script changes them. Report every limiting as a warning.
 - No jumps or flips without asking first.
 - Add new commands to the grammar, `Go2Interpreter` and, if needed, both robot classes; if they change the posture, also to `ScriptCheck`. Update `FakeSportClient` and the command tables in `COMMANDS.md` as well, and test in a dry run.
 

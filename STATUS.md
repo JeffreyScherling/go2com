@@ -2,7 +2,7 @@
 
 As of: 2026-12-30, version 0.1.0
 
-Go2Com works completely in the dry run, all 246 tests pass.
+Go2Com works completely in the dry run, all 245 tests pass.
 **The code has not been tested on the real robot yet.**
 
 ## Done
@@ -11,7 +11,7 @@ Go2Com works completely in the dry run, all 246 tests pass.
   pauses, `repeat`
 - Check of posture and speed limits before the start
 - Stopping on errors, Ctrl+C, `kill` and a closed terminal (not on `kill -9`)
-- Warnings when a speed, pause or movement is limited
+- Warnings when a speed or movement is limited
 - Dry run without waiting times using `--no-wait`
 - Description and license (`AGPL-3.0-or-later`) in `pyproject.toml`
 - Claude Code: `CLAUDE.md` (loads this file at the start), test rules in
@@ -24,7 +24,7 @@ Go2Com works completely in the dry run, all 246 tests pass.
   verified on the robot, see "Robot Test").
 - `set distance` and `set angle` are both the default and the maximum per command.
 - Speed limits, distance and angle have cautious defaults, but a script can change them without a
-  fixed upper bound. There is no time limit for movements, only for pauses.
+  fixed upper bound. There is no time limit for movements and pauses.
 - `normal_turn` is chosen so that 90 degrees take 5 s. The levels from `min` to `fast`
   have the same ratios for `turn` as for `move`.
 - With a number, a speed level only changes its stored value, not the current speed.

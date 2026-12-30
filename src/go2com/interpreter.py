@@ -19,7 +19,6 @@ STEP = 0.1  # m/s
 # Gelten für `move` und `turn` ohne Zahl und zugleich als Höchstwert pro Befehl
 DEFAULT_DISTANCE = 1.0  # m
 DEFAULT_ANGLE = 90.0  # Grad
-MAX_DURATION = 10.0  # s pro Pause
 
 
 class ScriptError(Exception):
@@ -185,10 +184,7 @@ class Go2Interpreter(Interpreter):
         self._drive(0, 0, w, math.radians(angle) / rate)  # Winkel nur ungefähr
 
     def wait(self, tree):
-        seconds = float(tree.children[0])
-        if seconds > MAX_DURATION:
-            print(f"Warnung: Pause {seconds:g} s gekürzt auf {MAX_DURATION:g} s")
-        self.clock.sleep(min(seconds, MAX_DURATION))
+        self.clock.sleep(float(tree.children[0]))
 
     def repeat(self, tree):
         count, *body = tree.children

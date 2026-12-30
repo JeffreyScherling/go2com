@@ -86,7 +86,7 @@ def test_motion_is_limited_with_warning(go2, clock, capsys, script, seconds):
 
 @pytest.mark.parametrize("script, seconds", [
     ("wait 2", 2),
-    ("wait 60", 10),
+    ("wait 60", 60),  # ohne Obergrenze
     ("stand up balance stand sit down rise sit lay down hello stop", 0),  # nur `wait` wartet
 ])
 def test_pauses(go2, clock, script, seconds):
@@ -125,7 +125,6 @@ def test_pauses(go2, clock, script, seconds):
     ("set max_speed 0.3\nset fast_speed",
      "Zeile 2 falsch konfiguriert: Tempo 0.4 m/s liegt nicht zwischen "
      "min. 0.1 und max. 0.3 m/s. Es gilt 0.3 m/s."),
-    ("wait 12", "Pause 12 s gekürzt auf 10 s"),
 ])
 def test_limited_values_warn(go2, capsys, script, warning):
     run(script, go2)
@@ -135,7 +134,7 @@ def test_limited_values_warn(go2, capsys, script, warning):
 @pytest.mark.parametrize("script", [
     "set speed 0.4", "set speed 0.1", "set speed slower " * 2, "set speed faster",
     "set fast_speed", "set min_speed", "set max_speed",
-    "wait 10",
+    "wait 60",
 ])
 def test_allowed_values_do_not_warn(go2, capsys, script):
     run(script, go2)
