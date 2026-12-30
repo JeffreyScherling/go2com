@@ -9,6 +9,9 @@ written in Python with Lark, managed with uv.
     uv run go2com demo --no-wait                  # dry run without waiting times
     uv run go2com demo --interface enp3s0         # real robot
 
+Or with `./start.bash`: script, mode (dry run or robot) and interface are set at the top of that
+file. It is preset to a dry run and asks before it moves the real robot.
+
 Script files must end in `.go2`, on the command line the extension can be left out.
 
 uv installs the SDK (`unitree_sdk2_python`) automatically, which requires `git`.
@@ -91,61 +94,58 @@ robot should pause there.
 
 ## Running on the Robot via SSH
 
-Go2Com can run directly on the computer inside the Go2 (Ubuntu 20.04, Python 3.8). There it
-uses `cyclonedds` 0.10.2, which is built from source because there is no ready-made package
-for ARM. Everything is placed in `~/go2`, ROS 2 is not changed. The robot needs internet
-access for the setup. These steps have been tried on a PC with Python 3.8, not yet on the
-robot.
+Go2Com can run directly on the computer inside the Go2 (Ubuntu 20.04, Python 3.8). Everything
+is placed in `~/go2`, ROS 2 is not changed. These steps have been tried on a PC with Python
+3.8, not yet on the robot.
 
-**1. Copy Go2Com**, on the PC in the project folder (replace `<IP>` with the address of the robot):
+**1. Copy**, on the PC in the project folder (replace `<IP>` with the address of the robot):
 
-    ssh unitree@<IP> mkdir -p go2
-    git archive --prefix=go2com/ HEAD | ssh unitree@<IP> tar -x -C go2
+    git archive --prefix=go2com/ HEAD | ssh unitree@<IP> 'mkdir -p go2 && tar -x -C go2'
 
-**2. Set up**, on the robot after `ssh unitree@<IP>`:
+**2. Set up**, once on the robot after `ssh unitree@<IP>` (needs internet access):
 
-    python3 --version                # should show 3.8
-    sudo apt update
-    apt install -s git cmake build-essential python3-venv    # trial run, changes nothing
-    sudo apt install git cmake build-essential python3-venv
-    unset CMAKE_PREFIX_PATH LD_LIBRARY_PATH PYTHONPATH CYCLONEDDS_URI   # keep ROS 2 out of the build
+    sudo apt install python3-venv
+    unset CMAKE_PREFIX_PATH LD_LIBRARY_PATH PYTHONPATH CYCLONEDDS_URI
     cd ~/go2
     git clone -b releases/0.10.x https://github.com/eclipse-cyclonedds/cyclonedds
-    cmake -S cyclonedds -B build -DCMAKE_INSTALL_PREFIX=$HOME/go2/dds -DCMAKE_BUILD_TYPE=Release
+    cmake -S cyclonedds -B build -DCMAKE_INSTALL_PREFIX=$HOME/go2/dds
     cmake --build build --target install -j2
-    git clone https://github.com/unitreerobotics/unitree_sdk2_python sdk
-    git -C sdk checkout 814556d15970dd2ecf1c9984e845ca02ab07e206
-
     python3 -m venv venv
     venv/bin/pip install -U pip
     CYCLONEDDS_HOME=$HOME/go2/dds venv/bin/pip install --no-binary cyclonedds cyclonedds==0.10.2 lark
-    venv/bin/pip install --no-deps ./sdk
-    venv/bin/pip install --no-deps --ignore-requires-python ./go2com
+    venv/bin/pip install --no-deps git+https://github.com/unitreerobotics/unitree_sdk2_python@814556d15970dd2ecf1c9984e845ca02ab07e206
 
-If the trial run would remove packages or upgrade many ROS packages, stop there. Do not run
-`apt upgrade`, it could change the software of the robot.
+**3. Start**, on the robot:
 
-`python3-venv` is needed because Ubuntu ships Python without the part that sets up `pip` in a
-new environment (error message "ensurepip is not available"). If it cannot be installed,
-replace the lines `python3 -m venv venv` and `venv/bin/pip install -U pip` with:
-
-    python3 -m venv --without-pip venv
-    curl -fLO https://bootstrap.pypa.io/pip/3.8/get-pip.py
-    venv/bin/python get-pip.py
-
-Keep `~/go2/dds`, it is needed at every start. After changes to Go2Com, repeat step 1 and the
-last command with `--force-reinstall`.
-
-**3. Test the connection**, on the robot:
-
-    cd ~/go2
-    unset LD_LIBRARY_PATH PYTHONPATH CYCLONEDDS_URI   # ROS 2 has its own cyclonedds
-    ip -br addr                                       # find the interface with 192.168.123.18
-    venv/bin/go2com go2com/demo --no-wait
+    cd ~/go2/go2com
+    ./start.bash demo fast          # dry run
     echo stop > test.go2
-    venv/bin/go2com test --interface eth0             # only sends StopMove
+    ./start.bash test robot         # connection test, only sends StopMove
 
-If the last command prints nothing, the connection works. Only then let the robot stand up.
+`start.bash` finds the interface with an address `192.168.123.x` by itself and keeps the
+`cyclonedds` of ROS 2 out. If the connection test reports no error, the connection works. Only
+then let the robot stand up.
+
+Notes on the setup:
+
+- If `cyclonedds` 0.10.2 and `unitree_sdk2_python` are already installed for `python3`, this
+  replaces all of step 2 (do not install `lark` without `--target`, ROS 2 uses an older one):
+
+      python3 -m pip install --target ~/go2/app --no-deps lark
+
+- `git`, `cmake` and `build-essential` are also needed, they are already on the robot.
+- If `apt` wants to remove packages or upgrade ROS packages, answer no. Do not run
+  `apt upgrade`, it could change the software of the robot.
+- Without `python3-venv`, replace the two lines with `-m venv` and `-U pip` with:
+
+      python3 -m venv --without-pip venv
+      curl -fLO https://bootstrap.pypa.io/pip/3.8/get-pip.py
+      venv/bin/python get-pip.py
+
+- `~/go2/dds` and `~/go2/venv` are needed at every start, `~/go2/cyclonedds` and `~/go2/build`
+  can be deleted afterwards.
+- After changes to Go2Com, commit them, then repeat step 1. This overwrites `start.bash` and the scripts
+  of the same name on the robot.
 
 While the robot moves:
 
@@ -164,6 +164,7 @@ While the robot moves:
     ├── STATUS.md
     ├── CLAUDE.md
     ├── demo.go2
+    ├── start.bash
     ├── src/
     │   └── go2com/
     │       ├── __init__.py
@@ -173,7 +174,8 @@ While the robot moves:
     └── tests/
         ├── conftest.py
         ├── test_cli.py
-        └── test_interpreter.py
+        ├── test_interpreter.py
+        └── test_start_bash.py
 
 ## Xclip only for copy Readme.md
 

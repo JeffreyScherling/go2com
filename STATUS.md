@@ -1,9 +1,9 @@
 # Status
-2026_12_30 bfb0ba6
+2026_12_30 593c76a
 
 As of: 2026-12-30, version 0.1.0
 
-Go2Com works completely in the dry run, all 264 tests pass.
+Go2Com works completely in the dry run, all 277 tests pass.
 **The code has not been tested on the real robot yet.**
 
 ## Done
@@ -14,6 +14,7 @@ Go2Com works completely in the dry run, all 264 tests pass.
 - Stopping on errors, Ctrl+C, `kill` and a closed terminal (not on `kill -9`)
 - Warnings when a speed or movement is limited
 - Dry run without waiting times using `--no-wait`
+- `start.bash` with all start settings, for the PC and the robot, preset to a dry run
 - Description and license (`AGPL-3.0-or-later`) in `pyproject.toml`
 - Claude Code: `CLAUDE.md` (loads this file at the start), test rules in
   `.claude/rules/tests.md`, permission for pytest in `.claude/settings.json`
@@ -64,12 +65,13 @@ The setup and the notes for running are in `README.md`, section "Running on the 
   via SSH or a tablet. Go2Com runs on its internal computer, because the SDK looks for the
   robot in the internal network `192.168.123.x`.
 - Tried on a PC (Intel) with Python 3.8: `cyclonedds` 0.10.2 can be built (its C library also
-  with cmake 3.16.3), Go2Com can be
-  installed, loads the real SDK and reports code 3102 without a robot. The tests pass with
+  with cmake 3.16.3), Go2Com
+  loads the real SDK and reports code 3102 without a robot. The tests pass with
   Python 3.8, 3.10 and 3.12.
 - `pyproject.toml` still requires Python 3.12 because of the newer `cyclonedds` for the PC,
-  hence `--ignore-requires-python` on the robot.
-- `python3-venv` is still missing on the robot.
+  therefore `start.bash` starts it on the robot without installing it.
+- `python3-venv` is still missing on the robot. `unitree_sdk2_python` is already there; whether
+  it can be used directly has not been checked.
 - Still unknown: whether the setup works on the robot, its processor type and
   the name of the interface.
 

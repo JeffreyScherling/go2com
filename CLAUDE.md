@@ -22,7 +22,7 @@ uv run pytest -k posture                    # tests by name
 uv build                                    # build the package
 ```
 
-`--interface <network interface>` moves the real robot: run it only when explicitly asked to.
+`--interface <network interface>` and `./start.bash <script> robot` move the real robot: run them only when explicitly asked to.
 No linter is set up.
 
 ## How a Script Runs
@@ -41,6 +41,7 @@ Easy to miss:
 - **`Pace`** manages speed, levels and limits for both `move` and `turn`. `Go2Interpreter` and `ScriptCheck` each have their own instances.
 - **Time:** in `Go2Interpreter` always use `self.clock` instead of `time`, otherwise `--no-wait` (`SimulatedClock`) has no effect.
 - **Pauses:** no robot command waits on its own, only `wait` does. Example scripts need a `wait` after every posture command.
+- **`start.bash`** starts Go2Com from `src/` with `exec`, so that signals reach it directly, and removes the ROS 2 environment. On the robot it uses `../venv` or `../app`.
 - **SDK import** only in `Go2Robot.__init__`, so that the dry run works without the SDK.
 
 ## Rules

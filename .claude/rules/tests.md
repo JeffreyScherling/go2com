@@ -16,6 +16,7 @@ paths:
 
 - `tests/test_interpreter.py`: language and execution, run scripts directly with `run(script, go2)`.
 - `tests/test_cli.py`: command line, output, exit codes and signals via the `cli` fixture.
+- `tests/test_start_bash.py`: `start.bash`, always with a made-up interface or `PYTHON` replaced by a harmless program.
 - Combine similar cases with `pytest.mark.parametrize`.
 - Check what reaches the robot (`client.calls`, `client.names`), not the internal state of the interpreter.
 
