@@ -276,6 +276,19 @@ def test_impossible_limits_prevent_any_command(go2, client, script):
     assert client.calls == []
 
 
+@pytest.mark.parametrize("script, output", [
+    ("show turn speed", "28.65 Grad/s (min. 10, max. 60)"),
+    ("set slow_turn SHOW Turn Speed", "20 Grad/s (min. 10, max. 60)"),
+    ("set max_turn 90 deg/s set turn speed 72.25 deg/s show turn speed",
+     "72.25 Grad/s (min. 10, max. 90)"),
+])
+def test_show_turn_speed_only_prints(go2, client, clock, capsys, script, output):
+    run(f"set delay 1 s {script}", go2)
+    assert capsys.readouterr().out == f"Drehtempo: {output}\n"
+    assert client.calls == []
+    assert clock.now == 0
+
+
 def test_nested_repeat(go2, client):
     run("repeat 2 { hello repeat 2 { stop } }", go2)
     assert client.names == ["Hello", "StopMove", "StopMove"] * 2

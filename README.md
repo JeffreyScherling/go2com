@@ -98,7 +98,8 @@ itself is changed: `set slow_speed 0.15`, `set slow_turn 15 deg/s`.
 |---|---|
 | `wait 1 s`, `delay 1 s` | single pause, at most 10 s |
 | `repeat 3 { ... }` | repeat, can be nested |
-| `show speed` | print the current, minimum and maximum speed |
+| `show speed` | print the current, minimum and maximum walking speed |
+| `show turn speed` | print the current, minimum and maximum turning speed |
 | `# text` | comment |
 
 Commands are not case-sensitive. Speeds and angles can have up to two decimal places

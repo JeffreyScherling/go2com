@@ -23,6 +23,7 @@ start: statement*
           | "set"i "fast_turn"i [NUMBER _deg_per_s] -> fast_turn
           | "set"i "max_turn"i [NUMBER _deg_per_s] -> max_turn
           | "show"i "speed"i                -> show_speed
+          | "show"i "turn"i "speed"i        -> show_turn_speed
           | "set"i "distance"i NUMBER "m"i  -> set_distance
           | "set"i "delay"i NUMBER "s"i     -> set_delay
           | "set"i "angle"i NUMBER ("deg"i|"°") -> set_angle
