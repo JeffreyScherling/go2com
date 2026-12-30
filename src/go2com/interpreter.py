@@ -1,7 +1,6 @@
 import math
 import sys
 import time
-from functools import wraps
 from pathlib import Path
 
 from lark import Lark
@@ -102,15 +101,6 @@ class SimulatedClock:
         self.now += seconds
 
 
-def with_delay(method):
-    """Nach einem Roboterbefehl die mit `set delay` gewählte Pause einlegen."""
-    @wraps(method)
-    def wrapper(self, tree):
-        method(self, tree)
-        self.clock.sleep(self.delay)
-    return wrapper
-
-
 class Go2Interpreter(Interpreter):
     def __init__(self, robot, clock=None):
         self.robot = robot
@@ -119,33 +109,25 @@ class Go2Interpreter(Interpreter):
         self.step = STEP
         self.distance = DEFAULT_DISTANCE
         self.angle = DEFAULT_ANGLE
-        self.delay = 0.0  # s, ohne `set delay` keine Pause
 
-    @with_delay
     def stand_up(self, tree):
         self.robot.stand_up()
 
-    @with_delay
     def lay_down(self, tree):
         self.robot.lay_down()
 
-    @with_delay
     def sit_down(self, tree):
         self.robot.sit_down()
 
-    @with_delay
     def rise_sit(self, tree):
         self.robot.rise_sit()
 
-    @with_delay
     def balance_stand(self, tree):
         self.robot.balance_stand()
 
-    @with_delay
     def hello(self, tree):
         self.robot.hello()
 
-    @with_delay
     def stop(self, tree):
         self.robot.stop()
 
@@ -179,16 +161,12 @@ class Go2Interpreter(Interpreter):
     def set_distance(self, tree):
         self.distance = _round(tree.children[0])
 
-    def set_delay(self, tree):
-        self.delay = self._limit_pause(tree.children[0])
-
     def set_angle(self, tree):
         self.angle = _round(tree.children[0])
 
     def speed_step(self, tree):
         self.step = _round(tree.children[0])
 
-    @with_delay
     def move(self, tree):
         direction, distance = tree.children
         distance = self.distance if distance is None else float(distance)
@@ -198,7 +176,6 @@ class Go2Interpreter(Interpreter):
         distance = self._limit_way(tree, distance, self.distance, "m", "distance")
         self._drive(vx, vy, 0, distance / v)  # ohne Rückmeldung nur ungefähr
 
-    @with_delay
     def turn(self, tree):
         side, angle = tree.children
         angle = self.angle if angle is None else _round(angle)
@@ -208,7 +185,10 @@ class Go2Interpreter(Interpreter):
         self._drive(0, 0, w, math.radians(angle) / rate)  # Winkel nur ungefähr
 
     def wait(self, tree):
-        self.clock.sleep(self._limit_pause(tree.children[0]))
+        seconds = float(tree.children[0])
+        if seconds > MAX_DURATION:
+            print(f"Warnung: Pause {seconds:g} s gekürzt auf {MAX_DURATION:g} s")
+        self.clock.sleep(min(seconds, MAX_DURATION))
 
     def repeat(self, tree):
         count, *body = tree.children
@@ -223,12 +203,6 @@ class Go2Interpreter(Interpreter):
             print(f"Warnung: Zeile {tree.meta.line}: {way:g} {unit} gekürzt auf "
                   f"{limit:g} {unit} (set {setting})")
         return min(way, limit)
-
-    def _limit_pause(self, value):
-        seconds = float(value)
-        if seconds > MAX_DURATION:
-            print(f"Warnung: Pause {seconds:g} s gekürzt auf {MAX_DURATION:g} s")
-        return min(seconds, MAX_DURATION)
 
     def _drive(self, vx, vy, vyaw, seconds):
         # Move regelmäßig nachsenden, danach stoppen; bei Abbruch stoppt run()

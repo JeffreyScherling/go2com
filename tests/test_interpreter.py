@@ -87,9 +87,7 @@ def test_motion_is_limited_with_warning(go2, clock, capsys, script, seconds):
 @pytest.mark.parametrize("script, seconds", [
     ("wait 2", 2),
     ("wait 60", 10),
-    ("set delay 1 stop stop", 2),
-    ("set delay 60 stop", 10),
-    ("set delay 1 set speed 0.2", 0),
+    ("stop stop", 0),  # keine Pause ohne `wait`
 ])
 def test_pauses(go2, clock, script, seconds):
     run(script, go2)
@@ -128,7 +126,6 @@ def test_pauses(go2, clock, script, seconds):
      "Zeile 2 falsch konfiguriert: Tempo 0.4 m/s liegt nicht zwischen "
      "min. 0.1 und max. 0.3 m/s. Es gilt 0.3 m/s."),
     ("wait 12", "Pause 12 s gekürzt auf 10 s"),
-    ("set delay 60", "Pause 60 s gekürzt auf 10 s"),
 ])
 def test_limited_values_warn(go2, capsys, script, warning):
     run(script, go2)
@@ -138,7 +135,7 @@ def test_limited_values_warn(go2, capsys, script, warning):
 @pytest.mark.parametrize("script", [
     "set speed 0.4", "set speed 0.1", "set speed slower " * 2, "set speed faster",
     "set fast_speed", "set min_speed", "set max_speed",
-    "wait 10", "set delay 10",
+    "wait 10",
 ])
 def test_allowed_values_do_not_warn(go2, capsys, script):
     run(script, go2)
@@ -150,11 +147,10 @@ def test_allowed_values_do_not_warn(go2, capsys, script):
     ("set fast_speed SHOW Speed", "0.4"),
     ("set speed 0.25 show speed", "0.25"),
 ])
-def test_show_speed_only_prints(go2, client, clock, capsys, script, speed):
-    run(f"set delay 1 {script}", go2)
+def test_show_speed_only_prints(go2, client, capsys, script, speed):
+    run(script, go2)
     assert capsys.readouterr().out == f"Tempo: {speed} m/s (min. 0.1, max. 0.4)\n"
     assert client.calls == []
-    assert clock.now == 0  # keine Pause, da kein Roboterbefehl
 
 
 @pytest.mark.parametrize("script, speed", [
@@ -322,11 +318,10 @@ def test_impossible_limits_prevent_any_command(go2, client, script):
     ("set max_turn 90 set turn speed 72.25 show turn speed",
      "72.25 Grad/s (min. 6, max. 90)"),
 ])
-def test_show_turn_speed_only_prints(go2, client, clock, capsys, script, output):
-    run(f"set delay 1 {script}", go2)
+def test_show_turn_speed_only_prints(go2, client, capsys, script, output):
+    run(script, go2)
     assert capsys.readouterr().out == f"Drehtempo: {output}\n"
     assert client.calls == []
-    assert clock.now == 0
 
 
 def test_nested_repeat(go2, client):
@@ -343,8 +338,8 @@ def test_nested_repeat(go2, client):
     "stand up move forward 1 m", "stand up turn left 90 deg", "stand up turn left 90°",
     "stand up set distance 1 m", "stand up set angle 90 deg",
     "stand up set turn speed 30 deg/s", "stand up set slow_turn 10 deg/s",
-    "stand up wait 1 s", "stand up wait 1s", "stand up set delay 1 s",
-    "stand up delay 1",  # nur `wait` oder `set delay`
+    "stand up wait 1 s", "stand up wait 1s",
+    "stand up delay 1", "stand up set delay 1",  # nur `wait`
     "stand up slow", "stand up normal", "stand up fast",
     "stand up slower", "stand up faster", "stand up min", "stand up max", "stand up speed 0.3",
 ])
@@ -427,7 +422,6 @@ def test_right_posture_allows_motion(go2, client, script):
 
 @pytest.mark.parametrize("script", [
     "wait 10 hello", "stand up hello", "balance stand move forward hello",
-    "set delay 5 balance stand hello",
 ])
 def test_ctrl_c_stops_robot(go2, client, clock, script):
     clock.interrupt_at = 1.5

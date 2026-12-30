@@ -26,7 +26,6 @@ start: statement*
           | "show"i "speed"i                -> show_speed
           | "show"i "turn"i "speed"i        -> show_turn_speed
           | "set"i "distance"i NUMBER       -> set_distance
-          | "set"i "delay"i NUMBER          -> set_delay
           | "set"i "angle"i NUMBER          -> set_angle
           | "move"i DIRECTION [NUMBER]      -> move
           | "turn"i SIDE [NUMBER]           -> turn

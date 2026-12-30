@@ -2,7 +2,7 @@
 
 As of: 2026-12-30, version 0.1.0
 
-Go2Com works completely in the dry run, all 251 tests pass.
+Go2Com works completely in the dry run, all 246 tests pass.
 **The code has not been tested on the real robot yet.**
 
 ## Done
@@ -30,13 +30,14 @@ Go2Com works completely in the dry run, all 251 tests pass.
 - With a number, a speed level only changes its stored value, not the current speed.
 - Settings are only changed with `set` in front.
 - All values are written without a unit.
+- Pauses are only made with `wait`, there is no automatic pause between commands.
 - License "version 3 or later" instead of version 3 only.
 
 ## Open
 
 1. **First test on the real robot** (see below)
 2. Interactive mode. `run()` creates a new interpreter on every call; speed,
-   distance, angle, pause and posture would have to persist between inputs.
+   distance, angle and posture would have to persist between inputs.
 
 ## Known Limitations
 
@@ -51,7 +52,6 @@ To find out: does the Go2 walk after `rise sit` without another `balance stand`?
 Leave enough free space and check the script with `--no-wait` first.
 
 ```
-set delay 1
 stand up
 balance stand
 sit down

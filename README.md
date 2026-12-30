@@ -26,7 +26,6 @@ The tests use a simulated clock and a fake SDK, they never move a real robot.
 
 ```
 set distance 1
-set delay 1
 set angle 90
 stand up
 balance stand         # required before walking, unlocks the motors

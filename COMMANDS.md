@@ -36,7 +36,6 @@ deg/s and pauses in seconds. Units are not written.
 | `set speed step 0.05` | step of `slower` and `faster` | 0.1 m/s |
 | `set distance 1` | distance of `move` without a value, and maximum for every `move` | 1 m |
 | `set angle 90` | angle of `turn` without a value, and maximum for every `turn` | 90 degrees |
-| `set delay 1` | pause after every robot command, at most 10 s | none |
 
 ## Speed Levels
 
@@ -55,7 +54,7 @@ changed, e.g. `set slow_speed 0.15` or `set slow_turn 10`.
 
 | Command | Effect |
 |---|---|
-| `wait 1` | single pause, at most 10 s |
+| `wait 1` | pause, at most 10 s |
 | `repeat 3 { ... }` | repeat, can be nested |
 | `show speed` | show the walking speed and its limits |
 | `show turn speed` | show the turning speed and its limits |

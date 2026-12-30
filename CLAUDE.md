@@ -15,7 +15,7 @@ Program output, code comments and commit messages are in German, the commands of
 
 ```bash
 uv run go2com demo.go2 --no-wait            # dry run, finishes immediately
-uv run go2com demo.go2                      # dry run in real time (about 23 s)
+uv run go2com demo.go2                      # dry run in real time (about 17 s)
 uv run pytest                               # all tests
 uv run pytest tests/test_interpreter.py::test_nested_repeat   # single test
 uv run pytest -k posture                    # tests by name
@@ -48,7 +48,6 @@ Easy to miss:
 - Keep the pause limit (`MAX_DURATION`), the default distance and angle (`DEFAULT_DISTANCE`, `DEFAULT_ANGLE`, also the maximum per command) and the default speed limits (`min` and `max` in `SPEED_LEVELS` and `TURN_LEVELS`). Only a script changes them. Report every limiting as a warning.
 - No jumps or flips without asking first.
 - Add new commands to the grammar, `Go2Interpreter` and, if needed, both robot classes; if they change the posture, also to `ScriptCheck`. Update `FakeSportClient` and the command tables in `COMMANDS.md` as well, and test in a dry run.
-- In scripts, set the pause once at the beginning with `set delay 1`.
 
 ## Tests
 
