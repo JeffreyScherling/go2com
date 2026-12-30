@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 Go2Com ist eine kleine Kommandosprache (DSL) für den Roboter Unitree Go2, geschrieben mit Lark, verwaltet mit uv.
-Antworten, Ausgaben, Kommentare und Commit-Texte sind deutsch, die Befehle der Sprache englisch.
+Ausgaben, Kommentare und Commit-Texte sind deutsch, die Befehle der Sprache englisch.
 
 ## Aktueller Stand
 
@@ -55,5 +55,3 @@ Uhr und SDK sind in jedem Test automatisch ersetzt, Tests bewegen nie einen Robo
 ## Abhängigkeiten und Git
 
 - Die `override-dependencies` in `pyproject.toml` sind Absicht: Für das vom SDK verlangte cyclonedds 0.10.2 gibt es keine Wheels für Python 3.12, und numpy/opencv brauchen nur die SDK-Beispiele.
-- Normal auf `backup` und `origin` pushen, nie mit Force.
-- Die Zeitstempel-Datei `T-…` im Projektordner nie entfernen, auch wenn sie leer ist.
