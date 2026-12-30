@@ -23,18 +23,36 @@ DEFAULT_ANGLE = 90.0  # Grad
 MAX_DURATION = 10.0  # s pro Befehl
 
 
+class ScriptError(Exception):
+    """Das Skript ist syntaktisch richtig, aber so nicht ausführbar."""
+
+
+class SimulatedClock:
+    """Ersetzt `time` im Trockenlauf: Pausen vergehen sofort."""
+
+    def __init__(self):
+        self.now = 0.0
+
+    def monotonic(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+
 def with_delay(method):
     """Nach einem Roboterbefehl die mit `set delay` gewählte Pause einlegen."""
     @wraps(method)
     def wrapper(self, tree):
         method(self, tree)
-        time.sleep(self.delay)
+        self.clock.sleep(self.delay)
     return wrapper
 
 
 class Go2Interpreter(Interpreter):
-    def __init__(self, robot):
+    def __init__(self, robot, clock=None):
         self.robot = robot
+        self.clock = clock or time
         self.speed = DEFAULT_SPEED
         self.distance = DEFAULT_DISTANCE
         self.angle = DEFAULT_ANGLE
@@ -75,7 +93,7 @@ class Go2Interpreter(Interpreter):
         self.distance = float(tree.children[0])
 
     def set_delay(self, tree):
-        self.delay = min(float(tree.children[0]), MAX_DURATION)
+        self.delay = self._limit_pause(tree.children[0])
 
     def set_angle(self, tree):
         self.angle = float(tree.children[0])
@@ -116,7 +134,7 @@ class Go2Interpreter(Interpreter):
         self._drive(0, 0, w, min(seconds, MAX_DURATION))
 
     def wait(self, tree):
-        time.sleep(min(float(tree.children[0]), MAX_DURATION))
+        self.clock.sleep(self._limit_pause(tree.children[0]))
 
     def repeat(self, tree):
         count, *body = tree.children
@@ -125,23 +143,76 @@ class Go2Interpreter(Interpreter):
                 self.visit(statement)
 
     def _set_speed(self, value):
-        self.speed = round(max(MIN_SPEED, min(value, MAX_SPEED)), 2)
+        value = round(value, 2)
+        self.speed = max(MIN_SPEED, min(value, MAX_SPEED))
+        if self.speed != value:
+            print(f"Warnung: Tempo {value:g} m/s auf {self.speed:g} m/s begrenzt")
+
+    def _limit_pause(self, value):
+        seconds = float(value)
+        if seconds > MAX_DURATION:
+            print(f"Warnung: Pause {seconds:g} s gekürzt auf {MAX_DURATION:g} s")
+        return min(seconds, MAX_DURATION)
 
     def _drive(self, vx, vy, vyaw, seconds):
-        # Move regelmäßig nachsenden und am Ende immer stoppen
-        end = time.monotonic() + seconds
-        try:
-            while time.monotonic() < end:
-                self.robot.move(vx, vy, vyaw)
-                time.sleep(0.1)
-        finally:
-            self.robot.stop()
+        # Move regelmäßig nachsenden, danach stoppen; bei Abbruch stoppt run()
+        end = self.clock.monotonic() + seconds
+        while self.clock.monotonic() < end:
+            self.robot.move(vx, vy, vyaw)
+            self.clock.sleep(0.1)
+        self.robot.stop()
 
 
-def run(source, robot):
+class PostureCheck(Interpreter):
+    """Prüft vorab, ob vor `move` und `turn` ein `balance stand` gilt.
+
+    Der Go2 meldet abgelehnte Move-Befehle nicht zurück. `balance stand` ist
+    nach `stand up` nur einmal nötig und gilt auch nach `sit down`/`rise sit`.
+    """
+
+    def __init__(self):
+        self.balanced = False
+        self.needed = None  # Befehl, um aus dem Sitzen oder Liegen aufzustehen
+
+    def stand_up(self, tree):
+        self.balanced, self.needed = False, None
+
+    def sit_down(self, tree):
+        self.needed = "rise sit"
+
+    def lay_down(self, tree):
+        self.balanced, self.needed = False, "stand up"
+
+    def balance_stand(self, tree):
+        if self.needed is None:
+            self.balanced = True
+
+    def rise_sit(self, tree):
+        if self.needed == "rise sit":
+            self.needed = None
+
+    def move(self, tree):
+        missing = self.needed or (None if self.balanced else "balance stand")
+        if missing:
+            raise ScriptError(f"Zeile {tree.meta.line}: Vor `{tree.data}` "
+                              f"fehlt `{missing}`.")
+
+    turn = move
+
+    def repeat(self, tree):
+        count, *body = tree.children
+        # Der zweite Durchlauf beginnt evtl. in anderer Haltung, danach ändert
+        # sich nichts mehr
+        for _ in range(min(int(count), 2)):
+            for statement in body:
+                self.visit(statement)
+
+
+def run(source, robot, clock=None):
     tree = parser.parse(source)  # erst alles prüfen, dann bewegen
+    PostureCheck().visit(tree)
     try:
-        Go2Interpreter(robot).visit(tree)
+        Go2Interpreter(robot, clock).visit(tree)
     except BaseException:  # auch Strg+C: Roboter vor dem Abbruch anhalten
         try:
             robot.stop()

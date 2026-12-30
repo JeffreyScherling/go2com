@@ -1,7 +1,7 @@
 import pytest
 from lark.exceptions import UnexpectedInput
 
-from go2com.interpreter import run
+from go2com.interpreter import ScriptError, run
 from go2com.robot import RobotError
 
 
@@ -29,8 +29,8 @@ def test_simple_commands(go2, client, command, expected):
     ("turn right", (0, 0, -0.5)),
 ])
 def test_motion_direction_and_final_stop(go2, client, command, velocity):
-    run(command, go2)
-    *moves, last = client.calls
+    run(f"balance stand {command}", go2)
+    _, *moves, last = client.calls
     assert set(moves) == {("Move", *velocity)}
     assert last == ("StopMove",)
 
@@ -47,8 +47,8 @@ def test_motion_direction_and_final_stop(go2, client, command, velocity):
     ("slower slower slower slower", 0.1),
 ])
 def test_speed_and_limits(go2, client, script, speed):
-    run(f"{script}\nmove forward 0.1 m", go2)
-    assert client.calls[0] == ("Move", speed, 0, 0)
+    run(f"balance stand {script}\nmove forward 0.1 m", go2)
+    assert client.calls[1] == ("Move", speed, 0, 0)
 
 
 # Bewegungen enden im 0.1-s-Raster, daher die Toleranz
@@ -60,14 +60,14 @@ def test_speed_and_limits(go2, client, script, speed):
     ("set angle 45 deg turn right", 1.57),
 ])
 def test_motion_duration(go2, clock, script, seconds):
-    run(script, go2)
-    assert clock.now == pytest.approx(seconds, abs=0.11)
+    run(f"balance stand {script}", go2)  # balance stand dauert 1 s
+    assert clock.now == pytest.approx(1 + seconds, abs=0.11)
 
 
 @pytest.mark.parametrize("script", ["move forward 100 m", "turn left 360 deg"])
 def test_motion_is_limited_with_warning(go2, clock, capsys, script):
-    run(script, go2)
-    assert clock.now == pytest.approx(10, abs=0.11)
+    run(f"balance stand {script}", go2)
+    assert clock.now == pytest.approx(1 + 10, abs=0.11)
     assert "Warnung" in capsys.readouterr().out
 
 
@@ -82,6 +82,28 @@ def test_motion_is_limited_with_warning(go2, clock, capsys, script):
 def test_pauses(go2, clock, script, seconds):
     run(script, go2)
     assert clock.now == pytest.approx(seconds)
+
+
+@pytest.mark.parametrize("script, warning", [
+    ("set speed 9", "Tempo 9 m/s auf 0.5 m/s begrenzt"),
+    ("set speed 0", "Tempo 0 m/s auf 0.1 m/s begrenzt"),
+    ("set speed 0.5 faster", "Tempo 0.6 m/s auf 0.5 m/s begrenzt"),
+    ("set speed 0.1 slower", "Tempo 0 m/s auf 0.1 m/s begrenzt"),
+    ("wait 12 s", "Pause 12 s gekürzt auf 10 s"),
+    ("set delay 60 s", "Pause 60 s gekürzt auf 10 s"),
+])
+def test_limited_values_warn(go2, capsys, script, warning):
+    run(script, go2)
+    assert capsys.readouterr().out == f"Warnung: {warning}\n"
+
+
+@pytest.mark.parametrize("script", [
+    "set speed 0.5", "set speed 0.1", "slower slower", "faster faster",
+    "wait 10 s", "set delay 10 s",
+])
+def test_allowed_values_do_not_warn(go2, capsys, script):
+    run(script, go2)
+    assert capsys.readouterr().out == ""
 
 
 def test_nested_repeat(go2, client):
@@ -105,14 +127,14 @@ def test_syntax_error_prevents_any_command(go2, client, script):
     ("rise sit", "RiseSit"),
     ("lay down", "StandDown"),
     ("hello", "Hello"),
-    ("move forward", "Move"),
+    ("balance stand move forward", "Move"),
 ])
 def test_robot_error_stops_and_aborts(go2, client, command, name):
     client.codes[name] = 3104
     with pytest.raises(RobotError, match=f"{name}.*3104"):
         run(f"{command} hello", go2)
     assert client.names.count(name) == 1
-    assert set(client.names[1:]) == {"StopMove"}
+    assert set(client.names[client.names.index(name) + 1:]) == {"StopMove"}
 
 
 def test_failed_stop_warns_and_keeps_original_error(go2, client, capsys):
@@ -122,12 +144,59 @@ def test_failed_stop_warns_and_keeps_original_error(go2, client, capsys):
     assert "Anhalten fehlgeschlagen" in capsys.readouterr().err
 
 
+def test_failed_move_and_stop_reports_move(go2, client, capsys):
+    client.codes = {"Move": 3104, "StopMove": 3102}
+    with pytest.raises(RobotError, match="Move fehlgeschlagen.*3104"):
+        run("balance stand move forward", go2)
+    assert "StopMove" in client.names
+    assert "Anhalten fehlgeschlagen" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("script, needed", [
+    ("move forward", "balance stand"),
+    ("turn left", "balance stand"),
+    ("stand up move forward", "balance stand"),
+    ("stand up turn left", "balance stand"),
+    ("sit down move forward", "rise sit"),
+    ("lay down move forward", "stand up"),
+    ("lay down stand up move forward", "balance stand"),
+    ("sit down balance stand move forward", "rise sit"),
+    ("lay down rise sit move forward", "stand up"),
+    ("sit down rise sit move forward", "balance stand"),
+    ("stand up sit down rise sit move forward", "balance stand"),
+    ("balance stand stand up move forward", "balance stand"),
+    ("balance stand sit down move forward", "rise sit"),
+    ("balance stand lay down stand up move forward", "balance stand"),
+    ("balance stand repeat 2 { move forward sit down }", "rise sit"),
+    ("repeat 2 { sit down } move forward", "rise sit"),
+])
+def test_wrong_posture_prevents_any_command(go2, client, script, needed):
+    with pytest.raises(ScriptError, match=f"fehlt `{needed}`"):
+        run(script, go2)
+    assert client.calls == []
+
+
 @pytest.mark.parametrize("script", [
-    "wait 10 s hello", "stand up hello", "move forward hello",
+    "balance stand move forward turn left move backward",
+    "stand up balance stand move forward",
+    "stand up balance stand sit down rise sit turn left",
+    "stand up balance stand repeat 3 { move forward sit down rise sit }",
+    "balance stand repeat 1 { move forward sit down }",
+    "balance stand repeat 0 { sit down } move forward",
+    "sit down repeat 2 { balance stand rise sit } move forward",
+    "repeat 3 { stand up balance stand move forward lay down }",
+])
+def test_right_posture_allows_motion(go2, client, script):
+    run(script, go2)
+    assert "Move" in client.names
+
+
+@pytest.mark.parametrize("script", [
+    "wait 10 s hello", "stand up hello", "balance stand move forward hello",
     "set delay 5 s balance stand hello",
 ])
 def test_ctrl_c_stops_robot(go2, client, clock, script):
-    clock.interrupt_at = 1
+    clock.interrupt_at = 1.5
     with pytest.raises(KeyboardInterrupt):
         run(script, go2)
     assert client.names[-1] == "StopMove"

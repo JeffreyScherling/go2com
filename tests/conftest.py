@@ -1,3 +1,4 @@
+import signal
 import sys
 from types import ModuleType
 
@@ -11,7 +12,8 @@ class FakeClock:
 
     def __init__(self):
         self.now = 0.0
-        self.interrupt_at = None  # ab dieser Zeit einmalig Strg+C auslösen
+        self.interrupt_at = None  # ab dieser Zeit einmalig ein Signal auslösen
+        self.signal = signal.SIGINT  # Strg+C
 
     def monotonic(self):
         return self.now
@@ -20,7 +22,7 @@ class FakeClock:
         self.now += seconds
         if self.interrupt_at is not None and self.now >= self.interrupt_at:
             self.interrupt_at = None
-            raise KeyboardInterrupt
+            signal.raise_signal(self.signal)
 
 
 class FakeSportClient:
@@ -73,6 +75,16 @@ def client(monkeypatch):
     monkeypatch.setitem(sys.modules, channel.__name__, channel)
     monkeypatch.setitem(sys.modules, sport.__name__, sport)
     return fake
+
+
+@pytest.fixture(autouse=True)
+def restore_signals():
+    """main() setzt Signalhandler, die nicht in andere Tests wirken sollen."""
+    signals = (signal.SIGTERM, signal.SIGHUP)
+    old = [signal.getsignal(s) for s in signals]
+    yield
+    for s, handler in zip(signals, old):
+        signal.signal(s, handler)
 
 
 @pytest.fixture

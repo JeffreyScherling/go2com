@@ -9,12 +9,11 @@ class DryRunRobot:
     """Gibt nur aus, was der echte Roboter tun würde."""
 
     def __init__(self):
-        self._last = None
+        self._last_move = None
 
     def _log(self, text):
-        if text != self._last:  # wiederholte Move-Aufrufe nur einmal zeigen
-            print(text)
-            self._last = text
+        print(text)
+        self._last_move = None
 
     def stand_up(self): self._log("StandUp")
     def balance_stand(self): self._log("BalanceStand")
@@ -23,7 +22,11 @@ class DryRunRobot:
     def sit_down(self): self._log("Sit")
     def hello(self): self._log("Hello")
     def stop(self): self._log("StopMove")
-    def move(self, vx, vy, vyaw): self._log(f"Move({vx}, {vy}, {vyaw})")
+
+    def move(self, vx, vy, vyaw):
+        if (vx, vy, vyaw) != self._last_move:  # nachgesendete Moves nur einmal zeigen
+            print(f"Move({vx}, {vy}, {vyaw})")
+            self._last_move = (vx, vy, vyaw)
 
 
 class Go2Robot:

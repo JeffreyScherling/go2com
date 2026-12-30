@@ -9,6 +9,7 @@ geschrieben in Python mit Lark, verwaltet mit uv.
 ## Start
 
     uv run go2com demo.go2                        # Trockenlauf
+    uv run go2com demo.go2 --no-wait              # Trockenlauf ohne Wartezeiten
     uv run go2com demo.go2 --interface enp3s0     # echter Roboter
 
 Das SDK (`unitree_sdk2_python`) installiert uv automatisch mit, dafür wird `git`
@@ -28,7 +29,7 @@ einen echten Roboter.
 | Befehl | Wirkung |
 |---|---|
 | `stand up`, `sit down`, `lay down` | Körperhaltung |
-| `balance stand` | nötig nach `stand up`, bevor er laufen kann |
+| `balance stand` | Bedingung für `move` und `turn`, einmal nach `stand up` |
 | `rise sit` | aus dem Sitzen aufstehen |
 | `move forward` | auch `backward`, `left`, `right`; ohne Angabe gilt `set distance` |
 | `turn left` | auch `right`; ohne Angabe gilt `set angle`, sonst z. B. `turn left 45 deg` |
@@ -44,13 +45,24 @@ einen echten Roboter.
 
 Standard: Tempo 0.3 m/s, Strecke 1 m, Winkel 90 Grad, keine Pause. Strecken sind ungefähr (Tempo mal Zeit),
 pro Bewegung höchstens 10 s. Auch Drehwinkel sind ungefähr, maximal etwa 286 Grad
-pro Befehl.
+pro Befehl. Wird ein Tempo, eine Pause oder eine Bewegung begrenzt, erscheint eine
+Warnung.
+
+`balance stand` ist Bedingung für jedes `move` und `turn`, auch am Skriptanfang.
+Nach `stand up` ist es nur einmal nötig und gilt für alle folgenden Bewegungen, auch
+nach `sit down` und `rise sit`. Erst nach `lay down` oder einem neuen `stand up`
+ist es wieder nötig. Das ganze Skript wird vor dem Start geprüft; fehlt etwas, bricht
+das Programm ab, bevor sich etwas bewegt.
+
+Strg+C, `kill` und das Schließen des Terminals halten den Roboter an
+(`kill -9` nicht).
 
 ## Kontext für KI-Assistenten
 
 Aufbau (in `src/go2com/`):
 - `grammar.lark`: Grammatik (LALR-Parser)
-- `interpreter.py`: Lark-`Interpreter`, begrenzt Tempo und Dauer
+- `interpreter.py`: Lark-`Interpreter`, begrenzt Tempo und Dauer;
+  `PostureCheck` prüft vorab die Körperhaltung
 - `robot.py`: `DryRunRobot` (nur Ausgabe) und `Go2Robot`
   (`SportClient` aus `unitree_sdk2_python`)
 - `__init__.py`: Kommandozeile (`main`), ohne `--interface` nur Trockenlauf

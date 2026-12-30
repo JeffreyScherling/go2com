@@ -1,3 +1,4 @@
+import signal
 import sys
 from pathlib import Path
 
@@ -26,6 +27,31 @@ def test_dry_run_never_touches_robot(cli, client, capsys):
     assert client.calls == []
 
 
+def test_dry_run_shows_every_command_but_resent_moves_once(cli, capsys):
+    assert cli("balance stand repeat 2 { hello hello move forward } stop") == 0
+    round_ = ["Hello", "Hello", "Move(0.3, 0, 0)", "StopMove"]
+    assert capsys.readouterr().out.splitlines() == [
+        "BalanceStand", *round_, *round_, "StopMove"]
+
+
+def test_no_wait_gives_same_output_without_waiting(cli, clock, capsys):
+    demo = DEMO.read_text(encoding="utf-8")
+    assert cli(demo) == 0
+    expected, waited = capsys.readouterr().out, clock.now
+    assert waited > 0
+    assert cli(demo, "--no-wait") == 0
+    assert capsys.readouterr().out == expected
+    assert clock.now == waited
+
+
+def test_no_wait_is_refused_for_real_robot(cli, client, capsys):
+    with pytest.raises(SystemExit) as e:
+        cli("hello", "--no-wait", "--interface", "test")
+    assert e.value.code == 2
+    assert "nur im Trockenlauf" in capsys.readouterr().err
+    assert client.calls == []
+
+
 def test_interface_uses_robot(cli, client):
     assert cli("hello", "--interface", "test") == 0
     assert client.names == ["Hello"]
@@ -45,6 +71,47 @@ def test_robot_error(cli, client, capsys):
 def test_ctrl_c(cli, clock):
     clock.interrupt_at = 1
     assert cli("wait 5 s") == 130
+
+
+@pytest.mark.parametrize("signum", [signal.SIGTERM, signal.SIGHUP])
+@pytest.mark.parametrize("script", ["balance stand move forward hello", "wait 5 s hello"])
+def test_kill_stops_robot(cli, client, clock, script, signum):
+    signal.signal(signum, signal.SIG_DFL)
+    clock.interrupt_at, clock.signal = 1.5, signum
+    with pytest.raises(SystemExit) as e:
+        cli(script, "--interface", "test")
+    assert e.value.code == 128 + signum
+    assert client.names[-1] == "StopMove"
+    assert "Hello" not in client.names
+
+
+def test_second_signal_does_not_disturb_stopping(cli, client, clock, monkeypatch):
+    signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    signal.signal(signal.SIGHUP, signal.SIG_DFL)
+    clock.interrupt_at, clock.signal = 1, signal.SIGHUP
+    stop = client.StopMove
+
+    def disturbed_stop():
+        signal.raise_signal(signal.SIGTERM)
+        return stop()
+    monkeypatch.setattr(client, "StopMove", disturbed_stop)
+    with pytest.raises(SystemExit) as e:
+        cli("wait 5 s", "--interface", "test")
+    assert e.value.code == 128 + signal.SIGHUP
+    assert client.names == ["StopMove"]
+
+
+def test_ignored_hangup_stays_ignored(cli, client, clock):
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)  # wie unter nohup
+    clock.interrupt_at, clock.signal = 1, signal.SIGHUP
+    assert cli("wait 2 s hello", "--interface", "test") == 0
+    assert client.names == ["Hello"]
+
+
+def test_wrong_posture(cli, client, capsys):
+    assert cli("stand up\nmove forward", "--interface", "test") == 1
+    assert "Zeile 2: Vor `move` fehlt `balance stand`" in capsys.readouterr().err
+    assert client.calls == []
 
 
 def test_missing_file(monkeypatch, tmp_path, capsys):
