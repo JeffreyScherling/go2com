@@ -43,6 +43,8 @@ def test_motion_direction_and_final_stop(go2, client, command, velocity):
     ("set speed slow SET Speed Normal", 0.3),
     ("set speed slow", 0.2),
     ("set speed fast", 0.4),
+    ("set speed min", 0.1),
+    ("set speed MAX", 0.4),
     ("set speed faster", 0.4),
     ("set speed slower", 0.2),
     ("set speed faster " * 4, 0.4),
@@ -101,7 +103,7 @@ def test_limited_values_warn(go2, capsys, script, warning):
 
 @pytest.mark.parametrize("script", [
     "set speed 0.4", "set speed 0.1", "set speed slower " * 2, "set speed faster",
-    "set speed fast",
+    "set speed fast", "set speed min", "set speed max",
     "wait 10 s", "set delay 10 s",
 ])
 def test_allowed_values_do_not_warn(go2, capsys, script):
@@ -121,6 +123,40 @@ def test_show_speed_only_prints(go2, client, clock, capsys, script, speed):
     assert clock.now == 0  # keine Pause, da kein Roboterbefehl
 
 
+@pytest.mark.parametrize("script, speed", [
+    ("set speed max 0.8 set speed 0.7", 0.7),
+    ("set speed max 0.8 set speed max", 0.8),
+    ("set speed max 0.8 set speed 2", 0.8),
+    ("set speed max 0.8", 0.3),  # ändert nur die Grenze
+    ("set speed max 0.2", 0.2),
+    ("set speed min 0.05 set speed min", 0.05),
+    ("set speed min 0.35", 0.35),
+    ("set speed max 0.8 set speed max 0.4 set speed 0.7", 0.4),
+])
+def test_speed_limits_can_be_changed(go2, client, script, speed):
+    run(f"balance stand {script} move forward 0.1 m", go2)
+    assert client.calls[1] == ("Move", speed, 0, 0)
+
+
+def test_speed_limits_apply_to_one_script_only(go2, capsys):
+    run("set speed max 0.8 show speed", go2)
+    run("show speed", go2)
+    first, second = capsys.readouterr().out.splitlines()
+    assert "max. 0.8" in first
+    assert "max. 0.4" in second
+
+
+@pytest.mark.parametrize("script", [
+    "set speed min 0", "set speed min 0.001", "set speed max 0",
+    "set speed min 0.5", "set speed max 0.05",
+    "repeat 2 { set speed max 0.15 set speed max 0.9 set speed min 0.8 }",
+])
+def test_impossible_limits_prevent_any_command(go2, client, script):
+    with pytest.raises(ScriptError, match="Tempogrenzen"):
+        run(f"stand up {script}", go2)
+    assert client.calls == []
+
+
 def test_nested_repeat(go2, client):
     run("repeat 2 { hello repeat 2 { stop } }", go2)
     assert client.names == ["Hello", "StopMove", "StopMove"] * 2
@@ -130,7 +166,7 @@ def test_nested_repeat(go2, client):
     "stand up jump", "stand up repeat 2 { stop", "stand up move forward -1 m",
     # Einstellungen nur mit `set` davor
     "stand up slow", "stand up normal", "stand up fast",
-    "stand up slower", "stand up faster", "stand up speed 0.3",
+    "stand up slower", "stand up faster", "stand up min", "stand up max", "stand up speed 0.3",
 ])
 def test_syntax_error_prevents_any_command(go2, client, script):
     with pytest.raises(UnexpectedInput):

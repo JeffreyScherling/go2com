@@ -14,8 +14,8 @@ parser = Lark(
 )
 
 DEFAULT_SPEED = 0.3  # m/s
-MIN_SPEED = 0.1
-MAX_SPEED = 0.4      # m/s, bewusst konservativ
+MIN_SPEED = 0.1      # Startwerte der Grenzen, im Skript änderbar
+MAX_SPEED = 0.4
 SLOW, FAST, STEP = 0.2, 0.4, 0.1
 DEFAULT_DISTANCE = 1.0  # m
 YAW_SPEED = 0.5      # rad/s
@@ -25,6 +25,10 @@ MAX_DURATION = 10.0  # s pro Befehl
 
 class ScriptError(Exception):
     """Das Skript ist syntaktisch richtig, aber so nicht ausführbar."""
+
+
+def _limit(value):
+    return round(float(value), 2)
 
 
 class SimulatedClock:
@@ -54,6 +58,7 @@ class Go2Interpreter(Interpreter):
         self.robot = robot
         self.clock = clock or time
         self.speed = DEFAULT_SPEED
+        self.slowest, self.fastest = MIN_SPEED, MAX_SPEED
         self.distance = DEFAULT_DISTANCE
         self.angle = DEFAULT_ANGLE
         self.delay = 0.0  # s, ohne `set delay` keine Pause
@@ -90,7 +95,7 @@ class Go2Interpreter(Interpreter):
         self._set_speed(float(tree.children[0]))
 
     def show_speed(self, tree):
-        print(f"Tempo: {self.speed:g} m/s (min. {MIN_SPEED:g}, max. {MAX_SPEED:g})")
+        print(f"Tempo: {self.speed:g} m/s (min. {self.slowest:g}, max. {self.fastest:g})")
 
     def set_distance(self, tree):
         self.distance = float(tree.children[0])
@@ -109,6 +114,23 @@ class Go2Interpreter(Interpreter):
 
     def fast(self, tree):
         self._set_speed(FAST)
+
+    # Mit Zahl die Grenze ändern, ohne Zahl mit diesem Tempo fahren
+    def min_speed(self, tree):
+        value, = tree.children
+        if value is None:
+            self._set_speed(self.slowest)
+        else:
+            self.slowest = _limit(value)
+            self._set_speed(self.speed)
+
+    def max_speed(self, tree):
+        value, = tree.children
+        if value is None:
+            self._set_speed(self.fastest)
+        else:
+            self.fastest = _limit(value)
+            self._set_speed(self.speed)
 
     def slower(self, tree):
         self._set_speed(self.speed - STEP)
@@ -150,7 +172,7 @@ class Go2Interpreter(Interpreter):
 
     def _set_speed(self, value):
         value = round(value, 2)
-        self.speed = max(MIN_SPEED, min(value, MAX_SPEED))
+        self.speed = max(self.slowest, min(value, self.fastest))
         if self.speed != value:
             print(f"Warnung: Tempo {value:g} m/s auf {self.speed:g} m/s begrenzt")
 
@@ -169,14 +191,15 @@ class Go2Interpreter(Interpreter):
         self.robot.stop()
 
 
-class PostureCheck(Interpreter):
-    """Prüft vorab, ob vor `move` und `turn` ein `balance stand` gilt.
+class ScriptCheck(Interpreter):
+    """Prüft vorab Tempogrenzen und ob vor `move`/`turn` ein `balance stand` gilt.
 
     Der Go2 meldet abgelehnte Move-Befehle nicht zurück. `balance stand` ist
     nach `stand up` nur einmal nötig und gilt auch nach `sit down`/`rise sit`.
     """
 
     def __init__(self):
+        self.slowest, self.fastest = MIN_SPEED, MAX_SPEED
         self.balanced = False
         self.needed = None  # Befehl, um aus dem Sitzen oder Liegen aufzustehen
 
@@ -205,6 +228,22 @@ class PostureCheck(Interpreter):
 
     turn = move
 
+    def min_speed(self, tree):
+        if tree.children[0] is not None:
+            self.slowest = _limit(tree.children[0])
+            self._check_limits(tree)
+
+    def max_speed(self, tree):
+        if tree.children[0] is not None:
+            self.fastest = _limit(tree.children[0])
+            self._check_limits(tree)
+
+    def _check_limits(self, tree):
+        if not 0 < self.slowest <= self.fastest:
+            raise ScriptError(
+                f"Zeile {tree.meta.line}: Tempogrenzen min. {self.slowest:g} und "
+                f"max. {self.fastest:g} m/s passen nicht (0 < min <= max).")
+
     def repeat(self, tree):
         count, *body = tree.children
         # Der zweite Durchlauf beginnt evtl. in anderer Haltung, danach ändert
@@ -216,7 +255,7 @@ class PostureCheck(Interpreter):
 
 def run(source, robot, clock=None):
     tree = parser.parse(source)  # erst alles prüfen, dann bewegen
-    PostureCheck().visit(tree)
+    ScriptCheck().visit(tree)
     try:
         Go2Interpreter(robot, clock).visit(tree)
     except BaseException:  # auch Strg+C: Roboter vor dem Abbruch anhalten

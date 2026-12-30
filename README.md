@@ -70,10 +70,14 @@ These do not move the robot and always start with `set`.
 
 | Command | Effect | Default |
 |---|---|---|
-| `set speed 0.3` | speed, 0.1 to 0.4 m/s | 0.3 m/s |
+| `set speed 0.3` | speed within the limits (0.1 to 0.4 m/s unless changed) | 0.3 m/s |
 | `set speed slow` | 0.2 m/s | |
 | `set speed normal` | 0.3 m/s | |
 | `set speed fast` | 0.4 m/s | |
+| `set speed min` | drive at the lower limit | |
+| `set speed max` | drive at the upper limit | |
+| `set speed min 0.05` | change the lower limit | 0.1 m/s |
+| `set speed max 0.8` | change the upper limit | 0.4 m/s |
 | `set speed slower` | -0.1 m/s | |
 | `set speed faster` | +0.1 m/s | |
 | `set distance 1 m` | default distance | 1 m |
@@ -113,7 +117,7 @@ Ctrl+C, `kill` and closing the terminal stop the robot (`kill -9` does not).
 Layout (in `src/go2com/`):
 - `grammar.lark`: grammar (LALR parser)
 - `interpreter.py`: Lark `Interpreter`, limits speed and duration;
-  `PostureCheck` checks the posture in advance
+  `ScriptCheck` checks posture and speed limits in advance
 - `robot.py`: `DryRunRobot` (output only) and `Go2Robot`
   (`SportClient` from `unitree_sdk2_python`)
 - `__init__.py`: command line (`main`), dry run only without `--interface`
@@ -124,7 +128,8 @@ Rules:
 - Commands are in English, scripts end in `.go2`.
 - No command combinations for now: one Go2Com command triggers at most one Go2
   command. Exception: `move` and `turn` end with `StopMove`.
-- Safety first: keep the speed and duration limits, `StopMove` after every
+- Safety first: keep the duration limit and the default speed limits (only a
+  script changes them, with `set speed min`/`max`), `StopMove` after every
   movement, no jumps or flips without asking first.
 - Add new commands to the grammar, the interpreter and, if needed, both robot
   classes, and test them in a dry run.

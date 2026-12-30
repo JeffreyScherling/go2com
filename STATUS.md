@@ -2,7 +2,7 @@
 
 As of: 2026-12-30, version 0.1.0
 
-Go2Com works completely in the dry run, all 120 tests pass.
+Go2Com works completely in the dry run, all 141 tests pass.
 **The code has not been tested on the real robot yet.**
 
 ## Done
@@ -22,7 +22,8 @@ Go2Com works completely in the dry run, all 120 tests pass.
 
 - `balance stand` is only checked, never sent automatically.
 - No new `balance stand` is needed after `rise sit` (still to be verified on the robot).
-- Maximum speed is 0.4 m/s, the same as `set speed fast`.
+- Speed limits default to 0.1 and 0.4 m/s. A script can change them with
+  `set speed min 0.05` and `set speed max 0.8`, there is no fixed upper bound.
 - Settings are only changed with `set` in front (`set speed slow`, not `slow`).
 - License "version 3 or later" instead of version 3 only.
 - `.md` files are in English; program output, code comments and commit messages in German.
@@ -55,5 +56,5 @@ move forward 0.3 m
 lay down
 ```
 
-If it does not move on `move forward`, `PostureCheck` must require `balance stand`
+If it does not move on `move forward`, `ScriptCheck` must require `balance stand`
 again after `rise sit`.

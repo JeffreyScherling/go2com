@@ -30,13 +30,13 @@ No linter is set up.
 `main()` (`__init__.py`) → `run()` (`interpreter.py`) → robot class (`robot.py`)
 
 1. `run()` parses the whole script (`grammar.lark`, LALR). The grammar aliases (`-> stand_up`) are the method names in the Lark `Interpreter` classes.
-2. `PostureCheck` walks the tree before anything moves and raises `ScriptError` if a posture command is missing before `move`/`turn`.
+2. `ScriptCheck` walks the tree before anything moves and raises `ScriptError` if a posture command is missing before `move`/`turn` or the speed limits are impossible.
 3. `Go2Interpreter` executes, limits speed and duration (constants at the top of the file) and calls `DryRunRobot` or `Go2Robot`. Both have the same methods.
 
 Easy to miss:
 
 - **Stopping:** `_drive()` only stops after a completed movement. On any abort, `run()` stops the robot via `except BaseException`. Ctrl+C (`KeyboardInterrupt`) as well as SIGTERM and SIGHUP (`SystemExit` from `_terminate`) rely on this.
-- **`Move` is an SDK call without a reply:** if the robot rejects it, this goes unnoticed. That is why `PostureCheck` exists.
+- **`Move` is an SDK call without a reply:** if the robot rejects it, this goes unnoticed. That is why `ScriptCheck` exists.
 - **`balance stand`** is needed once after `stand up` and stays valid after `sit down`/`rise sit`, until `lay down` or another `stand up`. It is only checked, never sent automatically.
 - **Time:** in `Go2Interpreter` always use `self.clock` instead of `time`, otherwise `--no-wait` (`SimulatedClock`) has no effect.
 - **SDK import** only in `Go2Robot.__init__`, so that the dry run works without the SDK.
@@ -44,8 +44,8 @@ Easy to miss:
 ## Rules
 
 - One Go2Com command triggers at most one Go2 command. Exception: `move` and `turn` end with `StopMove`.
-- Keep the speed and duration limits and report limiting as a warning. No jumps or flips without asking first.
-- Add new commands to the grammar, `Go2Interpreter` and, if needed, both robot classes; if they change the posture, also to `PostureCheck`. Update `FakeSportClient` and the command tables in the README as well, and test in a dry run.
+- Keep the duration limit and the default speed limits (`MIN_SPEED`, `MAX_SPEED`; only a script changes them, via `set speed min`/`max` with a number) and report limiting as a warning. No jumps or flips without asking first.
+- Add new commands to the grammar, `Go2Interpreter` and, if needed, both robot classes; if they change the posture, also to `ScriptCheck`. Update `FakeSportClient` and the command tables in the README as well, and test in a dry run.
 - The code has not been tested on the real robot yet, including whether it walks after `rise sit` without another `balance stand`.
 
 ## Tests

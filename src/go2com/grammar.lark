@@ -11,6 +11,8 @@ start: statement*
           | "set"i "speed"i "slow"i         -> slow
           | "set"i "speed"i "normal"i       -> normal
           | "set"i "speed"i "fast"i         -> fast
+          | "set"i "speed"i "min"i [NUMBER] -> min_speed
+          | "set"i "speed"i "max"i [NUMBER] -> max_speed
           | "set"i "speed"i "slower"i       -> slower
           | "set"i "speed"i "faster"i       -> faster
           | "show"i "speed"i                -> show_speed

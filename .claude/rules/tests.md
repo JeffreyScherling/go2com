@@ -25,7 +25,7 @@ paths:
 - New movement: direction, duration, limiting with a warning, and `StopMove` at the end.
 - Abort (error, Ctrl+C, SIGTERM, SIGHUP): the last call is `StopMove`, no further command follows. Trigger signals with `clock.interrupt_at` and `clock.signal`.
 - Rejected scripts (syntax, posture): `client.calls == []`, nothing may have moved yet.
-- Changes to `PostureCheck`: allowed and forbidden sequences, including inside `repeat`.
+- Changes to `ScriptCheck`: allowed and forbidden sequences, including inside `repeat`.
 - Limits: the limit itself does not warn, only values above or below it.
 
 ## Pitfalls
