@@ -52,7 +52,8 @@ and turning left. `Move` is resent every 0.1 s until the time is up, followed by
 `StopMove()`. For `move` the time is the distance divided by the speed, for `turn` the
 angle divided by the turning speed. Distances and angles are therefore approximate.
 
-`set range_move` and `set range_turn` limit how far a single `move` or `turn` can go. A
+`set distance` and `set angle` apply to every `move` and `turn` without a value. They are
+also the maximum: `move forward 2 m` needs `set distance 2 m` or more beforehand. A
 warning is shown whenever a speed, a pause or a movement is limited.
 
 Walking and turning speed always stay between their min and max. If a command asks for

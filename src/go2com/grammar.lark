@@ -22,8 +22,6 @@ start: statement*
           | "set"i "normal_turn"i [NUMBER _deg_per_s] -> normal_turn
           | "set"i "fast_turn"i [NUMBER _deg_per_s] -> fast_turn
           | "set"i "max_turn"i [NUMBER _deg_per_s] -> max_turn
-          | "set"i "range_move"i NUMBER "m"i -> range_move
-          | "set"i "range_turn"i NUMBER ("deg"i|"°") -> range_turn
           | "show"i "speed"i                -> show_speed
           | "show"i "turn"i "speed"i        -> show_turn_speed
           | "set"i "distance"i NUMBER "m"i  -> set_distance

@@ -1,6 +1,6 @@
 # Commands
 
-All commands of Go2Com. Commands are not case-sensitive. Speeds, angles and ranges can
+All commands of Go2Com. Commands are not case-sensitive. Speeds and angles can
 have up to two decimal places, written with a point.
 
 ## Posture and Gestures
@@ -31,10 +31,8 @@ have up to two decimal places, written with a point.
 | `set speed slower` | one step slower | -0.1 m/s |
 | `set speed faster` | one step faster | +0.1 m/s |
 | `set speed step 0.05` | step of `slower` and `faster` | 0.1 m/s |
-| `set distance 1 m` | distance for `move` without a value | 1 m |
-| `set angle 90 deg` | angle for `turn` without a value | 90 degrees |
-| `set range_move 5 m` | maximum distance of a single `move` | 1 m |
-| `set range_turn 360 deg` | maximum angle of a single `turn` | 90 degrees |
+| `set distance 1 m` | distance of `move` without a value, and maximum for every `move` | 1 m |
+| `set angle 90 deg` | angle of `turn` without a value, and maximum for every `turn` | 90 degrees |
 | `set delay 1 s` | pause after every robot command, at most 10 s | none |
 
 ## Speed Levels

@@ -2,7 +2,7 @@
 
 As of: 2026-12-30, version 0.1.0
 
-Go2Com works completely in the dry run, all 245 tests pass.
+Go2Com works completely in the dry run, all 247 tests pass.
 **The code has not been tested on the real robot yet.**
 
 ## Done
@@ -22,7 +22,8 @@ Go2Com works completely in the dry run, all 245 tests pass.
 - `balance stand` is only checked, never sent automatically.
 - One `balance stand` after `stand up` is enough, even after `rise sit` (still to be
   verified on the robot, see "Robot Test").
-- Speed limits and ranges have cautious defaults, but a script can change them without a
+- `set distance` and `set angle` are both the default and the maximum per command.
+- Speed limits, distance and angle have cautious defaults, but a script can change them without a
   fixed upper bound. There is no time limit for movements, only for pauses.
 - `normal_turn` is chosen so that 90 degrees take 5 s. The levels from `min` to `fast`
   have the same ratios for `turn` as for `move`.
