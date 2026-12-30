@@ -23,28 +23,58 @@ after about 20 s.
 
 The tests use a simulated clock and a fake SDK, they never move a real robot.
 
+## Example
+
+`demo.go2`:
+
+```
+set distance 1 m
+set delay 1 s
+set angle 90 deg
+stand up
+balance stand         # required before walking, unlocks the motors
+move forward
+move backward
+turn left
+turn right
+stop
+sit down
+rise sit
+lay down
+```
+
 ## Commands
 
-| Command | Effect |
-|---|---|
-| `stand up`, `sit down`, `lay down` | posture |
-| `balance stand` | required for `move` and `turn`, once after `stand up` |
-| `rise sit` | get up from sitting |
-| `move forward` | also `backward`, `left`, `right`; without a value, `set distance` applies |
-| `turn left` | also `right`; without a value, `set angle` applies, otherwise e.g. `turn left 45 deg` |
-| `set speed 0.3` | speed in m/s (0.1 to 0.5) |
-| `set distance 1 m` | set the default distance (does not start moving) |
-| `set angle 90 deg` | set the default turning angle (does not turn) |
-| `set delay 1 s` | automatic pause after every robot command |
-| `slow`, `fast` | speed 0.3 or 0.4 m/s |
-| `slower`, `faster` | change the speed by 0.1 m/s |
-| `stop`, `hello` | stop, greet |
-| `delay 1s` | single additional pause (`wait 1s` does the same) |
-| `repeat 3 { ... }` | repeat |
+| Command | Go2 command (`SportClient`) | Effect |
+|---|---|---|
+| `stand up` | `StandUp()` | stand up |
+| `balance stand` | `BalanceStand()` | required for `move` and `turn`, once after `stand up` |
+| `sit down` | `Sit()` | sit down |
+| `rise sit` | `RiseSit()` | get up from sitting |
+| `lay down` | `StandDown()` | lie down |
+| `hello` | `Hello()` | greet |
+| `stop` | `StopMove()` | stop |
+| `move forward 1 m` | `Move(v, 0, 0)` | without a value, `set distance` applies |
+| `move backward` | `Move(-v, 0, 0)` | |
+| `move left` | `Move(0, v, 0)` | sideways |
+| `move right` | `Move(0, -v, 0)` | sideways |
+| `turn left 45 deg` | `Move(0, 0, 0.5)` | without a value, `set angle` applies |
+| `turn right` | `Move(0, 0, -0.5)` | |
+| `set speed 0.3` | – | speed `v` in m/s (0.1 to 0.5) |
+| `slow`, `fast` | – | speed 0.2 or 0.4 m/s |
+| `slower`, `faster` | – | change the speed by 0.1 m/s |
+| `set distance 1 m` | – | set the default distance (does not start moving) |
+| `set angle 90 deg` | – | set the default turning angle (does not turn) |
+| `set delay 1 s` | – | automatic pause after every robot command |
+| `delay 1s`, `wait 1s` | – | single additional pause |
+| `repeat 3 { ... }` | – | repeat |
 
-Defaults: speed 0.3 m/s, distance 1 m, angle 90 degrees, no pause. Distances are
-approximate (speed times time), with at most 10 s per movement. Turning angles are
-approximate as well, at most about 286 degrees per command. A warning is shown
+Defaults: speed 0.3 m/s, distance 1 m, angle 90 degrees, no pause.
+
+`Move` is resent every 0.1 s until the time is up, followed by `StopMove()`. For
+`move` the time is the distance divided by the speed, for `turn` it follows from the
+angle at 0.5 rad/s. Distances and angles are therefore approximate. Each movement
+takes at most 10 s, so a turn is limited to about 286 degrees. A warning is shown
 whenever a speed, a pause or a movement is limited.
 
 `balance stand` is required for every `move` and `turn`, even at the start of a
@@ -78,93 +108,24 @@ Rules:
 - The code has not been tested on the real robot yet.
 - In scripts, set the pause once at the beginning with `set delay 1 s`.
 
-## Project Name: Go2Com
-A lark language project, to define a command language for the Go2 python-bridge commands interface.
-
-## Base Commands Description
-Lay Down -> StandDown
-Stand Up -> StandUp
-Balance Stand -> BalanceStand
-Sit Down -> Sit
-Rise Sit -> RiseSit
-Set Speed 0.3 -> no Go2 command (sets speed in m/s)
-Set Distance 1 m -> no Go2 command (sets default distance)
-Set Angle 90 deg -> no Go2 command (sets default angle)
-Set Delay 1 s -> no Go2 command (sets pause after each robot command)
-Move Forward -> Move
-Turn Left -> Move
-Slow -> no Go2 command (0.3 m/s)
-Fast -> no Go2 command (0.4 m/s)
-Slower -> no Go2 command (decrease by 0.1 m/s)
-Faster -> no Go2 command (increase by 0.1 m/s)
-Stop -> StopMove
-Delay 1s -> no Go2 command (pause)
-
 ## Structure
 
     go2com/
     ├── pyproject.toml
     ├── README.md
+    ├── STATUS.md
+    ├── CLAUDE.md
     ├── demo.go2
-    └── src/
-        └── go2com/
-            ├── __init__.py
-            ├── interpreter.py
-            ├── robot.py
-            └── grammar.lark
-
-## Command Table
-
-| Go2Com command | Go2 EDU command (`SportClient`) |
-|---|---|
-| `stand up` | `StandUp()` |
-| `balance stand` | `BalanceStand()` |
-| `sit down` | `Sit()` |
-| `rise sit` | `RiseSit()` |
-| `lay down` | `StandDown()` |
-| `hello` | `Hello()` |
-| `stop` | `StopMove()` |
-| `move forward 1 m` | `Move(v, 0, 0)` |
-| `move backward` | `Move(-v, 0, 0)` |
-| `move left` | `Move(0, v, 0)` |
-| `move right` | `Move(0, -v, 0)` |
-| `turn left` | `Move(0, 0, 0.5)` |
-| `turn right` | `Move(0, 0, -0.5)` |
-| `set speed 0.3` | no robot command, sets `v = 0.3` |
-| `slow` / `fast` | no robot command, `v = 0.3` / `v = 0.4` |
-| `slower` / `faster` | no robot command, `v - 0.1` / `v + 0.1` |
-| `set distance 1 m` | no robot command, sets the default distance |
-| `set angle 90 deg` | no robot command, sets the default angle |
-| `set delay 1 s` | no robot command, sets the pause |
-| `delay 1s` / `wait 1s` | no robot command, pause |
-| `repeat 3 { ... }` | no robot command, loop |
-
-`v` is the current speed in m/s (default 0.3). `Move` is resent every 0.1 s until
-the time is up, followed by `StopMove()`. For `move` the time is the distance
-divided by the speed, for `turn` it follows from the angle at 0.5 rad/s, at most
-10 s in each case.
-
-## Demo
-- balance stand is necessary, to unlock the motors!
-```
-set distance 1 m
-set delay 1 s
-set angle 90 deg
-stand up
-balance stand         # required before walking
-move forward
-move backward
-turn left
-turn right
-stop
-sit down
-rise sit
-lay down
-```
-
-## Usage
-
-    uv run go2com demo.go2
+    ├── src/
+    │   └── go2com/
+    │       ├── __init__.py
+    │       ├── interpreter.py
+    │       ├── robot.py
+    │       └── grammar.lark
+    └── tests/
+        ├── conftest.py
+        ├── test_cli.py
+        └── test_interpreter.py
 
 ## Xclip only for copy Readme.md
 

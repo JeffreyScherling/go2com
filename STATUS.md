@@ -30,9 +30,6 @@ Go2Com works completely in the dry run, all 108 tests pass.
 1. **First test on the real robot** (see below)
 2. Interactive mode. `run()` creates a new interpreter on every call; speed,
    distance, angle, pause and posture would have to persist between inputs.
-3. `slow` sets 0.3 m/s, which is the same as the default speed
-4. README: demo and commands appear several times, `tests/` is missing from the
-   structure
 
 ## Known Limitations
 

@@ -39,7 +39,7 @@ def test_motion_direction_and_final_stop(go2, client, command, velocity):
     ("set speed 0.2", 0.2),
     ("set speed 9", 0.5),
     ("set speed 0", 0.1),
-    ("slow", 0.3),
+    ("slow", 0.2),
     ("fast", 0.4),
     ("faster", 0.4),
     ("slower", 0.2),
