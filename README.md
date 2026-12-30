@@ -66,14 +66,16 @@ lay down
 
 ### Settings
 
-These do not move the robot.
+These do not move the robot and always start with `set`.
 
 | Command | Effect | Default |
 |---|---|---|
-| `set speed 0.3` | speed, 0.1 to 0.5 m/s | 0.3 m/s |
-| `set speed normal` | back to the default speed of 0.3 m/s | |
-| `slow`, `fast` | speed 0.2 or 0.4 m/s | |
-| `slower`, `faster` | change the speed by 0.1 m/s | |
+| `set speed 0.3` | speed, 0.1 to 0.4 m/s | 0.3 m/s |
+| `set speed slow` | 0.2 m/s | |
+| `set speed normal` | 0.3 m/s | |
+| `set speed fast` | 0.4 m/s | |
+| `set speed slower` | -0.1 m/s | |
+| `set speed faster` | +0.1 m/s | |
 | `set distance 1 m` | default distance | 1 m |
 | `set angle 90 deg` | default turning angle | 90 degrees |
 | `set delay 1 s` | pause after every robot command, at most 10 s | none |

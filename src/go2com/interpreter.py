@@ -15,7 +15,7 @@ parser = Lark(
 
 DEFAULT_SPEED = 0.3  # m/s
 MIN_SPEED = 0.1
-MAX_SPEED = 0.5      # m/s, bewusst konservativ
+MAX_SPEED = 0.4      # m/s, bewusst konservativ
 SLOW, FAST, STEP = 0.2, 0.4, 0.1
 DEFAULT_DISTANCE = 1.0  # m
 YAW_SPEED = 0.5      # rad/s

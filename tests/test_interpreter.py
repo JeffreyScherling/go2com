@@ -37,16 +37,16 @@ def test_motion_direction_and_final_stop(go2, client, command, velocity):
 
 @pytest.mark.parametrize("script, speed", [
     ("set speed 0.2", 0.2),
-    ("set speed 9", 0.5),
+    ("set speed 9", 0.4),
     ("set speed 0", 0.1),
-    ("fast set speed normal", 0.3),
-    ("slow SET Speed Normal", 0.3),
-    ("slow", 0.2),
-    ("fast", 0.4),
-    ("faster", 0.4),
-    ("slower", 0.2),
-    ("faster faster faster faster", 0.5),
-    ("slower slower slower slower", 0.1),
+    ("set speed fast set speed normal", 0.3),
+    ("set speed slow SET Speed Normal", 0.3),
+    ("set speed slow", 0.2),
+    ("set speed fast", 0.4),
+    ("set speed faster", 0.4),
+    ("set speed slower", 0.2),
+    ("set speed faster " * 4, 0.4),
+    ("set speed slower " * 4, 0.1),
 ])
 def test_speed_and_limits(go2, client, script, speed):
     run(f"balance stand {script}\nmove forward 0.1 m", go2)
@@ -87,10 +87,10 @@ def test_pauses(go2, clock, script, seconds):
 
 
 @pytest.mark.parametrize("script, warning", [
-    ("set speed 9", "Tempo 9 m/s auf 0.5 m/s begrenzt"),
+    ("set speed 9", "Tempo 9 m/s auf 0.4 m/s begrenzt"),
     ("set speed 0", "Tempo 0 m/s auf 0.1 m/s begrenzt"),
-    ("set speed 0.5 faster", "Tempo 0.6 m/s auf 0.5 m/s begrenzt"),
-    ("set speed 0.1 slower", "Tempo 0 m/s auf 0.1 m/s begrenzt"),
+    ("set speed 0.4 set speed faster", "Tempo 0.5 m/s auf 0.4 m/s begrenzt"),
+    ("set speed 0.1 set speed slower", "Tempo 0 m/s auf 0.1 m/s begrenzt"),
     ("wait 12 s", "Pause 12 s gekürzt auf 10 s"),
     ("set delay 60 s", "Pause 60 s gekürzt auf 10 s"),
 ])
@@ -100,7 +100,8 @@ def test_limited_values_warn(go2, capsys, script, warning):
 
 
 @pytest.mark.parametrize("script", [
-    "set speed 0.5", "set speed 0.1", "slower slower", "faster faster",
+    "set speed 0.4", "set speed 0.1", "set speed slower " * 2, "set speed faster",
+    "set speed fast",
     "wait 10 s", "set delay 10 s",
 ])
 def test_allowed_values_do_not_warn(go2, capsys, script):
@@ -115,6 +116,9 @@ def test_nested_repeat(go2, client):
 
 @pytest.mark.parametrize("script", [
     "stand up jump", "stand up repeat 2 { stop", "stand up move forward -1 m",
+    # Einstellungen nur mit `set` davor
+    "stand up slow", "stand up normal", "stand up fast",
+    "stand up slower", "stand up faster", "stand up speed 0.3",
 ])
 def test_syntax_error_prevents_any_command(go2, client, script):
     with pytest.raises(UnexpectedInput):
