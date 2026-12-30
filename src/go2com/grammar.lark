@@ -15,6 +15,10 @@ start: statement*
           | "set"i "speed"i "max"i [NUMBER] -> max_speed
           | "set"i "speed"i "slower"i       -> slower
           | "set"i "speed"i "faster"i       -> faster
+          | "set"i "speed"i "step"i NUMBER  -> speed_step
+          | "set"i "turn"i "speed"i NUMBER _deg_per_s -> set_turn_speed
+          | "set"i "turn"i "speed"i "min"i [NUMBER _deg_per_s] -> min_turn_speed
+          | "set"i "turn"i "speed"i "max"i [NUMBER _deg_per_s] -> max_turn_speed
           | "show"i "speed"i                -> show_speed
           | "set"i "distance"i NUMBER "m"i  -> set_distance
           | "set"i "delay"i NUMBER "s"i     -> set_delay
@@ -24,6 +28,8 @@ start: statement*
           | "wait"i NUMBER "s"i             -> wait
           | "delay"i NUMBER "s"i            -> wait
           | "repeat"i INT "{" statement* "}" -> repeat
+
+_deg_per_s: ("deg"i|"°") "/" "s"i
 
 DIRECTION: "forward"i | "backward"i | "left"i | "right"i
 SIDE: "left"i | "right"i

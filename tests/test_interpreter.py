@@ -1,3 +1,5 @@
+import math
+
 import pytest
 from lark.exceptions import UnexpectedInput
 
@@ -112,6 +114,9 @@ def test_pauses(go2, clock, script, seconds):
     ("set speed fast 0.7",
      "Zeile 1 falsch konfiguriert: Tempo 0.7 m/s liegt nicht zwischen "
      "min. 0.1 und max. 0.4 m/s. Es gilt 0.4 m/s."),
+    ("set turn speed 100 deg/s",
+     "Zeile 1 falsch konfiguriert: Drehtempo 100 Grad/s liegt nicht zwischen "
+     "min. 10 und max. 60 Grad/s. Es gilt 60 Grad/s."),
     ("set speed max 0.2",
      "Zeile 1 falsch konfiguriert: Tempo 0.3 m/s liegt nicht zwischen "
      "min. 0.1 und max. 0.2 m/s. Es gilt 0.2 m/s."),
@@ -182,6 +187,62 @@ def test_speed_levels_can_be_changed(go2, client, script, speed):
     assert client.calls[1] == ("Move", speed, 0, 0)
 
 
+@pytest.mark.parametrize("script, speed", [
+    ("set speed step 0.05 set speed faster", 0.35),
+    ("set speed step 0.05 set speed slower set speed slower", 0.2),
+    ("set speed step 0.05", 0.3),
+    ("set speed step 5 set speed faster", 0.4),
+])
+def test_speed_step(go2, client, script, speed):
+    run(f"balance stand {script} move forward 0.1 m", go2)
+    assert client.calls[1] == ("Move", speed, 0, 0)
+
+
+# 90 Grad drehen: Drehtempo mal Dauer muss immer 90 Grad ergeben
+@pytest.mark.parametrize("script, rate", [
+    ("", 28.65),
+    ("set turn speed 45 deg/s", 45),
+    ("set turn speed 22.55 °/s", 22.55),
+    ("set turn speed min", 10),
+    ("set turn speed max", 60),
+    ("set turn speed 100 deg/s", 60),
+    ("set turn speed 1 deg/s", 10),
+    ("set turn speed max 90 deg/s", 28.65),  # ändert nur die Grenze
+    ("set turn speed max 90 deg/s set turn speed 80 deg/s", 80),
+    ("set turn speed max 20 deg/s", 20),
+    ("set turn speed min 40 deg/s", 40),
+])
+@pytest.mark.parametrize("side, sign", [("left", 1), ("right", -1)])
+def test_turn_speed(go2, client, clock, script, rate, side, sign):
+    run(f"balance stand {script} turn {side} 90 deg", go2)
+    name, vx, vy, vyaw = client.calls[1]
+    assert (name, vx, vy) == ("Move", 0, 0)
+    assert vyaw == pytest.approx(sign * math.radians(rate), abs=0.0001)
+    assert clock.now - 1 == pytest.approx(90 / rate, abs=0.002)
+    assert client.calls[-1] == ("StopMove",)
+
+
+def test_turn_speed_does_not_change_walking_speed(go2, client):
+    run("balance stand set turn speed 60 deg/s move forward 0.1 m", go2)
+    assert client.calls[1] == ("Move", 0.3, 0, 0)
+
+
+def test_slow_turn_is_limited_with_warning(go2, clock, capsys):
+    run("balance stand set turn speed 10 deg/s turn left 180 deg", go2)
+    assert clock.now == pytest.approx(1 + 10, abs=0.0005)
+    assert "180 Grad gekürzt auf 100 Grad" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("script", [
+    "set turn speed min 0 deg/s", "set turn speed max 5 deg/s",
+    "set turn speed min 70 deg/s", "set speed step 0", "set speed step 0.001",
+])
+def test_impossible_turn_limits_or_step_prevent_any_command(go2, client, script):
+    with pytest.raises(ScriptError):
+        run(f"stand up {script}", go2)
+    assert client.calls == []
+
+
 def test_speed_levels_apply_to_one_script_only(go2, client):
     run("set speed fast 0.35", go2)
     run("balance stand set speed fast move forward 0.1 m", go2)
@@ -217,6 +278,7 @@ def test_nested_repeat(go2, client):
     # Einstellungen nur mit `set` davor
     "stand up slow", "stand up normal", "stand up fast",
     "stand up slower", "stand up faster", "stand up min", "stand up max", "stand up speed 0.3",
+    "stand up set turn speed 30", "stand up set turn speed 30 deg",
 ])
 def test_syntax_error_prevents_any_command(go2, client, script):
     with pytest.raises(UnexpectedInput):

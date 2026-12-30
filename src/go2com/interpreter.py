@@ -18,7 +18,8 @@ MIN_SPEED = 0.1      # Startwerte der Grenzen, im Skript änderbar
 MAX_SPEED = 0.4
 SLOW, FAST, STEP = 0.2, 0.4, 0.1
 DEFAULT_DISTANCE = 1.0  # m
-YAW_SPEED = 0.5      # rad/s
+TURN_SPEED = 28.65   # Grad/s, entspricht 0.5 rad/s
+MIN_TURN_SPEED, MAX_TURN_SPEED = 10.0, 60.0  # Startwerte, im Skript änderbar
 DEFAULT_ANGLE = 90.0  # Grad
 MAX_DURATION = 10.0  # s pro Befehl
 
@@ -30,6 +31,17 @@ class ScriptError(Exception):
 def _round(value):
     """Tempo und Winkel haben höchstens zwei Nachkommastellen."""
     return round(float(value), 2)
+
+
+def _clamp(tree, name, unit, value, low, high):
+    """Auf low bis high begrenzen und falsche Werte melden."""
+    value = _round(value)
+    limited = max(low, min(value, high))
+    if limited != value:
+        print(f"Warnung: Zeile {tree.meta.line} falsch konfiguriert: {name} "
+              f"{value:g} {unit} liegt nicht zwischen min. {low:g} und "
+              f"max. {high:g} {unit}. Es gilt {limited:g} {unit}.")
+    return limited
 
 
 class SimulatedClock:
@@ -60,6 +72,9 @@ class Go2Interpreter(Interpreter):
         self.clock = clock or time
         self.speed = DEFAULT_SPEED
         self.slowest, self.fastest = MIN_SPEED, MAX_SPEED
+        self.step = STEP
+        self.turn_rate = TURN_SPEED
+        self.turn_slowest, self.turn_fastest = MIN_TURN_SPEED, MAX_TURN_SPEED
         self.levels = {"slow": SLOW, "normal": DEFAULT_SPEED, "fast": FAST}
         self.distance = DEFAULT_DISTANCE
         self.angle = DEFAULT_ANGLE
@@ -135,11 +150,33 @@ class Go2Interpreter(Interpreter):
             self.fastest = _round(value)
             self._set_speed(tree, self.speed)
 
+    def speed_step(self, tree):
+        self.step = _round(tree.children[0])
+
+    def set_turn_speed(self, tree):
+        self._set_turn_speed(tree, tree.children[0])
+
+    def min_turn_speed(self, tree):
+        value, = tree.children
+        if value is None:
+            self._set_turn_speed(tree, self.turn_slowest)
+        else:
+            self.turn_slowest = _round(value)
+            self._set_turn_speed(tree, self.turn_rate)
+
+    def max_turn_speed(self, tree):
+        value, = tree.children
+        if value is None:
+            self._set_turn_speed(tree, self.turn_fastest)
+        else:
+            self.turn_fastest = _round(value)
+            self._set_turn_speed(tree, self.turn_rate)
+
     def slower(self, tree):
-        self._set_speed(tree, self.speed - STEP)
+        self._set_speed(tree, self.speed - self.step)
 
     def faster(self, tree):
-        self._set_speed(tree, self.speed + STEP)
+        self._set_speed(tree, self.speed + self.step)
 
     @with_delay
     def move(self, tree):
@@ -157,10 +194,11 @@ class Go2Interpreter(Interpreter):
     def turn(self, tree):
         side, angle = tree.children
         angle = self.angle if angle is None else _round(angle)
-        w = YAW_SPEED if side.lower() == "left" else -YAW_SPEED
-        seconds = math.radians(angle) / YAW_SPEED  # Winkel nur ungefähr
+        rate = round(math.radians(self.turn_rate), 4)  # rad/s
+        w = rate if side.lower() == "left" else -rate
+        seconds = math.radians(angle) / rate  # Winkel nur ungefähr
         if seconds > MAX_DURATION:
-            limit = math.degrees(YAW_SPEED * MAX_DURATION)
+            limit = math.degrees(rate * MAX_DURATION)
             print(f"Warnung: {angle:g} Grad gekürzt auf {limit:.0f} Grad")
         self._drive(0, 0, w, min(seconds, MAX_DURATION))
 
@@ -178,13 +216,11 @@ class Go2Interpreter(Interpreter):
         self.speed = self._limit_speed(tree, value)
 
     def _limit_speed(self, tree, value):
-        value = _round(value)
-        limited = max(self.slowest, min(value, self.fastest))
-        if limited != value:
-            print(f"Warnung: Zeile {tree.meta.line} falsch konfiguriert: Tempo "
-                  f"{value:g} m/s liegt nicht zwischen min. {self.slowest:g} und "
-                  f"max. {self.fastest:g} m/s. Es gilt {limited:g} m/s.")
-        return limited
+        return _clamp(tree, "Tempo", "m/s", value, self.slowest, self.fastest)
+
+    def _set_turn_speed(self, tree, value):
+        self.turn_rate = _clamp(tree, "Drehtempo", "Grad/s", value,
+                                self.turn_slowest, self.turn_fastest)
 
     def _limit_pause(self, value):
         seconds = float(value)
@@ -210,6 +246,7 @@ class ScriptCheck(Interpreter):
 
     def __init__(self):
         self.slowest, self.fastest = MIN_SPEED, MAX_SPEED
+        self.turn_slowest, self.turn_fastest = MIN_TURN_SPEED, MAX_TURN_SPEED
         self.balanced = False
         self.needed = None  # Befehl, um aus dem Sitzen oder Liegen aufzustehen
 
@@ -241,18 +278,37 @@ class ScriptCheck(Interpreter):
     def min_speed(self, tree):
         if tree.children[0] is not None:
             self.slowest = _round(tree.children[0])
-            self._check_limits(tree)
+            self._check_limits(tree, "Tempogrenzen", "m/s", self.slowest, self.fastest)
 
     def max_speed(self, tree):
         if tree.children[0] is not None:
             self.fastest = _round(tree.children[0])
-            self._check_limits(tree)
+            self._check_limits(tree, "Tempogrenzen", "m/s", self.slowest, self.fastest)
 
-    def _check_limits(self, tree):
-        if not 0 < self.slowest <= self.fastest:
-            raise ScriptError(
-                f"Zeile {tree.meta.line}: Tempogrenzen min. {self.slowest:g} und "
-                f"max. {self.fastest:g} m/s passen nicht (0 < min <= max).")
+    def min_turn_speed(self, tree):
+        if tree.children[0] is not None:
+            self.turn_slowest = _round(tree.children[0])
+            self._check_turn_limits(tree)
+
+    def max_turn_speed(self, tree):
+        if tree.children[0] is not None:
+            self.turn_fastest = _round(tree.children[0])
+            self._check_turn_limits(tree)
+
+    def speed_step(self, tree):
+        if _round(tree.children[0]) == 0:
+            raise ScriptError(f"Zeile {tree.meta.line}: Die Schrittweite muss "
+                              "mindestens 0.01 m/s sein.")
+
+    def _check_turn_limits(self, tree):
+        self._check_limits(tree, "Drehtempogrenzen", "Grad/s",
+                           self.turn_slowest, self.turn_fastest)
+
+    @staticmethod
+    def _check_limits(tree, name, unit, low, high):
+        if not 0 < low <= high:
+            raise ScriptError(f"Zeile {tree.meta.line}: {name} min. {low:g} und "
+                              f"max. {high:g} {unit} passen nicht (0 < min <= max).")
 
     def repeat(self, tree):
         count, *body = tree.children

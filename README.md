@@ -79,8 +79,13 @@ These do not move the robot and always start with `set`.
 | `set speed max` | drive at the upper limit | |
 | `set speed min 0.05` | change the lower limit | 0.1 m/s |
 | `set speed max 0.8` | change the upper limit | 0.4 m/s |
-| `set speed slower` | -0.1 m/s | |
-| `set speed faster` | +0.1 m/s | |
+| `set speed slower` | -0.1 m/s (one step) | |
+| `set speed faster` | +0.1 m/s (one step) | |
+| `set speed step 0.05` | change the step of `slower` and `faster` | 0.1 m/s |
+| `set turn speed 45 deg/s` | turning speed within its limits | 28.65 deg/s (0.5 rad/s) |
+| `set turn speed min`, `set turn speed max` | turn at the lower or upper limit | |
+| `set turn speed min 5 deg/s` | change the lower limit | 10 deg/s |
+| `set turn speed max 90 deg/s` | change the upper limit | 60 deg/s |
 | `set distance 1 m` | default distance | 1 m |
 | `set angle 90 deg` | default turning angle | 90 degrees |
 | `set delay 1 s` | pause after every robot command, at most 10 s | none |
@@ -102,11 +107,11 @@ Commands are not case-sensitive. Speeds and angles can have up to two decimal pl
 `move` and `turn` send `Move(vx, vy, vyaw)`, with positive values for forward, left
 and turning left. `Move` is resent every 0.1 s until the time is up, followed by `StopMove()`. For
 `move` the time is the distance divided by the speed, for `turn` it follows from the
-angle at 0.5 rad/s. Distances and angles are therefore approximate. Each movement
-takes at most 10 s, so a turn is limited to about 286 degrees. A warning is shown
+angle and the turning speed. Distances and angles are therefore approximate. Each movement
+takes at most 10 s, so a turn is limited to about 286 degrees at the default turning speed. A warning is shown
 whenever a speed, a pause or a movement is limited.
 
-The speed always stays between min and max. If a command asks for anything else, the
+Walking and turning speed always stay between their min and max. If a command asks for anything else, the
 nearest limit applies and a warning names the misconfigured line and both limits.
 
 `balance stand` is required for every `move` and `turn`, even at the start of a
