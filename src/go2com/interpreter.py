@@ -1,6 +1,7 @@
 import math
 import sys
 import time
+from copy import deepcopy
 from pathlib import Path
 
 from lark import Lark
@@ -20,6 +21,8 @@ STEP = 0.1  # m/s
 DEFAULT_DISTANCE = 1.0  # m
 DEFAULT_ANGLE = 90.0  # Grad
 LONGEST_WAIT = 1e9  # s, etwa 31 Jahre; viel mehr kann time.sleep() nicht
+
+POSTURE_COMMANDS = {"stand_up", "lay_down", "sit_down", "rise_sit", "balance_stand"}
 
 
 class ScriptError(Exception):
@@ -202,7 +205,7 @@ class Go2Interpreter(Interpreter):
         return min(way, limit)
 
     def _drive(self, vx, vy, vyaw, seconds):
-        # Move regelmäßig nachsenden, danach stoppen; bei Abbruch stoppt run()
+        # Move regelmäßig nachsenden, danach stoppen; bei Abbruch stoppt Session
         end = self.clock.monotonic() + seconds
         while (rest := end - self.clock.monotonic()) > 0.001:
             self.robot.move(vx, vy, vyaw)
@@ -221,6 +224,12 @@ class ScriptCheck(Interpreter):
         self.walking, self.turning = walking_pace(), turning_pace()
         self.balanced = False
         self.needed = None  # Befehl, um aus dem Sitzen oder Liegen aufzustehen
+
+    def copy(self):
+        new = ScriptCheck()  # deepcopy() scheitert an __getattr__ von Lark
+        new.walking, new.turning = deepcopy(self.walking), deepcopy(self.turning)
+        new.balanced, new.needed = self.balanced, self.needed
+        return new
 
     def stand_up(self, tree):
         self.balanced, self.needed = False, None
@@ -289,14 +298,41 @@ class ScriptCheck(Interpreter):
                 self.visit(statement)
 
 
-def run(source, robot, clock=None):
-    tree = parser.parse(source)  # erst alles prüfen, dann bewegen
-    ScriptCheck().visit(tree)
-    try:
-        Go2Interpreter(robot, clock).visit(tree)
-    except BaseException:  # auch Strg+C: Roboter vor dem Abbruch anhalten
+class Session:
+    """Führt Eingaben nacheinander aus; Haltung und Einstellungen bleiben erhalten."""
+
+    def __init__(self, robot, clock=None):
+        self.robot = robot
+        self.interpreter = Go2Interpreter(robot, clock)
+        self.check = ScriptCheck()
+
+    def execute(self, source):
+        tree = parser.parse(source)  # erst alles prüfen, dann bewegen
+        self.check.copy().visit(tree)  # Kopie: Abgelehntes ändert nichts
+        statement = None
         try:
-            robot.stop()
+            for statement in tree.children:
+                self.interpreter.visit(statement)
+                self.check.visit(statement)
+        except BaseException:  # auch Strg+C: Roboter vor dem Abbruch anhalten
+            self.stop()
+            self._after_abort(statement)
+            raise
+
+    def stop(self):
+        try:
+            self.robot.stop()
         except Exception as e:
             print(f"Warnung: Anhalten fehlgeschlagen: {e}", file=sys.stderr)
-        raise
+
+    def _after_abort(self, statement):
+        """Die Prüfung an das anpassen, was wirklich ausgeführt wurde."""
+        self.check.walking = deepcopy(self.interpreter.walking)
+        self.check.turning = deepcopy(self.interpreter.turning)
+        if statement and any(t.data in POSTURE_COMMANDS for t in statement.iter_subtrees()):
+            self.check.lay_down(statement)  # Haltung unbekannt: `stand up` verlangen
+
+
+def run(source, robot, clock=None):
+    """Ein ganzes Skript mit eigenen Startwerten ausführen."""
+    Session(robot, clock).execute(source)

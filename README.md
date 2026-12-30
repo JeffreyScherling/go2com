@@ -9,8 +9,10 @@ written in Python with Lark, managed with uv.
     uv run go2com demo --no-wait                  # dry run without waiting times
     uv run go2com demo --interface enp3s0         # real robot
 
-Or with `./start.bash`: script, mode (dry run or robot) and interface are set at the top of that
-file. It is preset to a dry run and asks before it moves the real robot.
+Without a script, Go2Com starts in interactive mode, see below.
+
+The easiest way is `start.bash`, it works on the PC and on the robot, see "Starting with
+start.bash". All ways to start are listed in [COMMANDS.md](COMMANDS.md#starting).
 
 Script files must end in `.go2`, on the command line the extension can be left out.
 
@@ -18,6 +20,50 @@ uv installs the SDK (`unitree_sdk2_python`) automatically, which requires `git`.
 Replace `enp3s0` with the network interface the Go2 is connected to (list them
 with `ip addr`). If no robot can be reached, the program aborts with code 3102
 after about 20 s.
+
+## Starting with start.bash
+
+    ./start.bash                 # with the settings in the file
+    ./start.bash demo robot      # script and mode only for this call
+
+`start.bash` never installs anything, it only uses what is already there. On the PC, run
+`uv sync` once before, on the robot `./install.bash`.
+
+The settings are at the top of `start.bash`:
+
+| Setting | Preset | Meaning |
+|---|---|---|
+| `SCRIPT` | `demo` | script to run, `-i` for the interactive mode |
+| `MODE` | `fast` | `fast`: dry run without waiting times, `dry`: dry run in real time, `robot`: **moves the real robot** |
+| `INTERFACE` | `auto` | network interface to the robot, `auto` looks for an address `192.168.123.x` |
+| `CONFIRM` | `yes` | ask before the mode `robot` whether there is enough space and the emergency stop is ready |
+| `PYTHON` | `auto` | Python to use, `auto` finds the right one on the PC and on the robot |
+
+Speed, distance, angle and pauses are set in the script.
+
+## Interactive Mode
+
+    uv run go2com                 # dry run
+    ./start.bash -i robot         # real robot, asks first
+
+```
+go2> stand up
+go2> wait 2 balance stand
+go2> move forward 0.3
+go2> repeat 2 {
+...> turn left 45
+...> }
+go2> exit
+```
+
+Every line is checked and executed immediately. It can contain several commands. Speed,
+distance, angle and posture are kept until the end of the session. A rejected line sends
+nothing and changes nothing, after that you can continue.
+
+Ctrl+C stops the robot, also while it is standing still, and the session continues. If this
+interrupts a posture command or a `repeat` that contains one, `stand up` and `balance stand` are
+required again before the next movement. `exit`, `quit` or Ctrl+D end the session, the robot
+stays in its posture.
 
 ## Tests
 
@@ -104,16 +150,14 @@ is placed in `~/go2`, ROS 2 is not changed. These steps have been tried on a PC 
 
 **2. Set up**, once on the robot after `ssh unitree@<IP>` (needs internet access):
 
-    sudo apt install python3-venv
-    unset CMAKE_PREFIX_PATH LD_LIBRARY_PATH PYTHONPATH CYCLONEDDS_URI
-    cd ~/go2
-    git clone -b releases/0.10.x https://github.com/eclipse-cyclonedds/cyclonedds
-    cmake -S cyclonedds -B build -DCMAKE_INSTALL_PREFIX=$HOME/go2/dds
-    cmake --build build --target install -j2
-    python3 -m venv venv
-    venv/bin/pip install -U pip
-    CYCLONEDDS_HOME=$HOME/go2/dds venv/bin/pip install --no-binary cyclonedds cyclonedds==0.10.2 lark
-    venv/bin/pip install --no-deps git+https://github.com/unitreerobotics/unitree_sdk2_python@814556d15970dd2ecf1c9984e845ca02ab07e206
+    cd ~/go2/go2com
+    ./install.bash
+
+`install.bash` shows every step before it is executed and only continues after you confirm it
+with `j`. Anything else ends the setup, a new call continues at that point. It sends nothing to
+the robot and changes neither the system nor ROS 2. If the Unitree SDK is already installed for
+`python3`, only `lark` is added. Otherwise it builds `cyclonedds` 0.10.2, creates a Python
+environment and installs the SDK there.
 
 **3. Start**, on the robot:
 
@@ -121,31 +165,15 @@ is placed in `~/go2`, ROS 2 is not changed. These steps have been tried on a PC 
     ./start.bash demo fast          # dry run
     echo stop > test.go2
     ./start.bash test robot         # connection test, only sends StopMove
+    ./start.bash -i robot           # interactive mode
 
 `start.bash` finds the interface with an address `192.168.123.x` by itself and keeps the
 `cyclonedds` of ROS 2 out. If the connection test reports no error, the connection works. Only
 then let the robot stand up.
 
-Notes on the setup:
-
-- If `cyclonedds` 0.10.2 and `unitree_sdk2_python` are already installed for `python3`, this
-  replaces all of step 2 (do not install `lark` without `--target`, ROS 2 uses an older one):
-
-      python3 -m pip install --target ~/go2/app --no-deps lark
-
-- `git`, `cmake` and `build-essential` are also needed, they are already on the robot.
-- If `apt` wants to remove packages or upgrade ROS packages, answer no. Do not run
-  `apt upgrade`, it could change the software of the robot.
-- Without `python3-venv`, replace the two lines with `-m venv` and `-U pip` with:
-
-      python3 -m venv --without-pip venv
-      curl -fLO https://bootstrap.pypa.io/pip/3.8/get-pip.py
-      venv/bin/python get-pip.py
-
-- `~/go2/dds` and `~/go2/venv` are needed at every start, `~/go2/cyclonedds` and `~/go2/build`
-  can be deleted afterwards.
-- After changes to Go2Com, commit them, then repeat step 1. This overwrites `start.bash` and the scripts
-  of the same name on the robot.
+After changes to Go2Com, commit them, then repeat step 1. This overwrites `start.bash` and the
+scripts of the same name on the robot. The folders `dds`, `venv` and `app` in `~/go2` are
+needed at every start.
 
 While the robot moves:
 
@@ -165,6 +193,7 @@ While the robot moves:
     ├── CLAUDE.md
     ├── demo.go2
     ├── start.bash
+    ├── install.bash
     ├── src/
     │   └── go2com/
     │       ├── __init__.py
@@ -174,6 +203,8 @@ While the robot moves:
     └── tests/
         ├── conftest.py
         ├── test_cli.py
+        ├── test_install_bash.py
+        ├── test_interactive.py
         ├── test_interpreter.py
         └── test_start_bash.py
 

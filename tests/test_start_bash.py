@@ -51,6 +51,32 @@ def test_wrong_settings_start_nothing(start, args, message):
     assert result.stdout == ""
 
 
+def test_never_installs_anything(start, tmp_path, monkeypatch):
+    stubs, log = tmp_path / "bin", tmp_path / "log"
+    stubs.mkdir()
+    for name in ("uv", "pip", "pip3", "git", "curl", "wget", "apt", "sudo", "python3"):
+        stub = stubs / name
+        stub.write_text(f'#!/bin/bash\necho {name} >> "{log}"\n')
+        stub.chmod(0o755)
+    monkeypatch.setenv("PATH", str(stubs), prepend=":")
+    result = start("test", "fast", PYTHON="auto")  # in tmp_path ist nichts eingerichtet
+    assert result.returncode == 1
+    assert "noch nicht eingerichtet" in result.stderr
+    assert not log.exists()
+
+
+def test_interactive_mode(start):
+    result = start("-i", "fast", answer="hello\nexit\n")
+    assert result.returncode == 0
+    assert "Hello\n" in result.stdout
+
+
+def test_interactive_mode_on_robot_needs_confirmation(start):
+    result = start("-i", "robot", answer="n\n", INTERFACE="lo", PYTHON="false")
+    assert result.returncode == 1
+    assert "nichts gesendet" in result.stderr
+
+
 @pytest.mark.parametrize("answer", ["n\n", "\n", ""])
 def test_robot_needs_confirmation(start, answer):
     # PYTHON=false: selbst bei einem Fehler in start.bash würde nichts gesendet

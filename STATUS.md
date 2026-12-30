@@ -1,9 +1,9 @@
 # Status
-2026_12_30 593c76a
+2026_12_30 bd9e87b
 
 As of: 2026-12-30, version 0.1.0
 
-Go2Com works completely in the dry run, all 277 tests pass.
+Go2Com works completely in the dry run, all 314 tests pass.
 **The code has not been tested on the real robot yet.**
 
 ## Done
@@ -14,6 +14,9 @@ Go2Com works completely in the dry run, all 277 tests pass.
 - Stopping on errors, Ctrl+C, `kill` and a closed terminal (not on `kill -9`)
 - Warnings when a speed or movement is limited
 - Dry run without waiting times using `--no-wait`
+- Interactive mode (start without a script): speed, distance, angle and posture are kept,
+  Ctrl+C stops the robot and the session continues
+- `install.bash` sets up Go2Com on the robot, every step only after confirmation
 - `start.bash` with all start settings, for the PC and the robot, preset to a dry run
 - Description and license (`AGPL-3.0-or-later`) in `pyproject.toml`
 - Claude Code: `CLAUDE.md` (loads this file at the start), test rules in
@@ -37,14 +40,14 @@ Go2Com works completely in the dry run, all 277 tests pass.
   robot, and missing pauses are not reported.
 - For the robot test, Go2Com runs directly on the computer inside the Go2, started via SSH
   (see "Running on the Robot via SSH").
+- In interactive mode, `stand up` is required after an aborted posture command, because the
+  posture is then unknown.
 - License "version 3 or later" instead of version 3 only.
 
 ## Open
 
 1. **Set up Go2Com on the robot** (see "Running on the Robot via SSH")
 2. **First test on the real robot** (see "Robot Test")
-3. Interactive mode. `run()` creates a new interpreter on every call; speed,
-   distance, angle and posture would have to persist between inputs.
 
 ## Known Limitations
 
@@ -70,7 +73,9 @@ The setup and the notes for running are in `README.md`, section "Running on the 
   Python 3.8, 3.10 and 3.12.
 - `pyproject.toml` still requires Python 3.12 because of the newer `cyclonedds` for the PC,
   therefore `start.bash` starts it on the robot without installing it.
-- `python3-venv` is still missing on the robot. `unitree_sdk2_python` is already there; whether
+- `install.bash` was run completely on a PC with Python 3.8, also with an existing SDK and
+  without `python3-venv`, which is missing on the robot.
+- `unitree_sdk2_python` is already there; whether
   it can be used directly has not been checked.
 - Still unknown: whether the setup works on the robot, its processor type and
   the name of the interface.

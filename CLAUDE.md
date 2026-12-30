@@ -16,32 +16,35 @@ Program output, code comments and commit messages are in German, the commands of
 ```bash
 uv run go2com demo --no-wait                # dry run, finishes immediately
 uv run go2com demo                          # dry run in real time (about 24 s)
+uv run go2com                               # interactive mode, dry run
 uv run pytest                               # all tests
 uv run pytest tests/test_interpreter.py::test_nested_repeat   # single test
 uv run pytest -k posture                    # tests by name
 uv build                                    # build the package
 ```
 
-`--interface <network interface>` and `./start.bash <script> robot` move the real robot: run them only when explicitly asked to.
+`--interface <network interface>` and `./start.bash <script or -i> robot` move the real robot: run them only when explicitly asked to.
 No linter is set up.
 
-## How a Script Runs
+## How a Script or an Input Runs
 
-`main()` (`__init__.py`) → `run()` (`interpreter.py`) → robot class (`robot.py`)
+`main()` (`__init__.py`) → `Session.execute()` (`interpreter.py`) → robot class (`robot.py`)
 
-1. `run()` parses the whole script (`grammar.lark`, LALR). The grammar aliases (`-> stand_up`) are the method names in the Lark `Interpreter` classes.
+1. `Session.execute()` parses the whole input (`grammar.lark`, LALR): a script or one input from `interactive()` (`__init__.py`). `run()` is the short form for one script in a new session. The grammar aliases (`-> stand_up`) are the method names in the Lark `Interpreter` classes.
 2. `ScriptCheck` walks the tree before anything moves and raises `ScriptError` if a posture command is missing before `move`/`turn` or a value is impossible (speed limits, step, distance, angle, pause).
 3. `Go2Interpreter` executes, limits speed, distance and angle (constants at the top of the file) and calls `DryRunRobot` or `Go2Robot`. Both have the same methods. `Go2Robot` uses the `SportClient` from `unitree_sdk2_python`.
 
 Easy to miss:
 
-- **Stopping:** `_drive()` only stops after a completed movement. On any abort, `run()` stops the robot via `except BaseException`. Ctrl+C (`KeyboardInterrupt`) as well as SIGTERM and SIGHUP (`SystemExit` from `_terminate`) rely on this.
+- **Stopping:** `_drive()` only stops after a completed movement. On any abort, `Session.execute()` stops the robot (at the prompt `interactive()`) via `except BaseException`. Ctrl+C (`KeyboardInterrupt`) as well as SIGTERM and SIGHUP (`SystemExit` from `_terminate`) rely on this.
 - **`Move` is an SDK call without a reply:** if the robot rejects it, this goes unnoticed. That is why `ScriptCheck` exists.
 - **`balance stand`:** the README ("Details") describes when it is needed; `ScriptCheck` implements exactly that.
+- **State in `Session`:** `Go2Interpreter` and `ScriptCheck` live as long as the session. New input is checked on a copy of `ScriptCheck`; the original only follows commands that were really executed. After an aborted posture command it requires `stand up`.
 - **`Pace`** manages speed, levels and limits for both `move` and `turn`. `Go2Interpreter` and `ScriptCheck` each have their own instances.
 - **Time:** in `Go2Interpreter` always use `self.clock` instead of `time`, otherwise `--no-wait` (`SimulatedClock`) has no effect.
 - **Pauses:** no robot command waits on its own, only `wait` does. Example scripts need a `wait` after every posture command.
-- **`start.bash`** starts Go2Com from `src/` with `exec`, so that signals reach it directly, and removes the ROS 2 environment. On the robot it uses `../venv` or `../app`.
+- **`start.bash`** starts Go2Com from `src/` with `exec`, so that signals reach it directly, and removes the ROS 2 environment. It uses `../venv` or `../app` on the robot and `.venv` on the PC. It must never install or download anything, so no `uv run`.
+- **`install.bash`** sets up Go2Com on the robot. Never install or download anything there without `step`, which shows the commands, asks and executes exactly what it has shown.
 - **SDK import** only in `Go2Robot.__init__`, so that the dry run works without the SDK.
 
 ## Rules

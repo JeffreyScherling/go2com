@@ -144,13 +144,6 @@ def test_file_is_not_utf8(cli):
     assert cli(b"\xff\xfe") == 1
 
 
-def test_missing_argument(monkeypatch):
-    monkeypatch.setattr(sys, "argv", ["go2com"])
-    with pytest.raises(SystemExit) as e:
-        main()
-    assert e.value.code == 2
-
-
 def test_unknown_interface(cli, monkeypatch, capsys):
     def fail(*args):
         raise Exception("channel factory init error.")

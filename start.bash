@@ -1,12 +1,14 @@
 #!/bin/bash
-# Startet Go2Com auf dem PC oder direkt auf dem Roboter.
+# Startet Go2Com auf dem PC oder direkt auf dem Roboter. Installiert nichts.
 #
 #   ./start.bash                 mit den Einstellungen unten
 #   ./start.bash demo fast       Skript und Modus nur für diesen Aufruf ändern
+#   ./start.bash -i fast         Befehle einzeln eingeben (interaktiver Modus)
 
 # ---------------------------- Einstellungen ----------------------------
 
 SCRIPT="demo"        # Skript, relativ zu diesem Ordner oder mit vollem Pfad
+                     # -i     interaktiver Modus: Befehle einzeln eingeben
 
 MODE="fast"          # fast   Trockenlauf ohne Wartezeiten
                      # dry    Trockenlauf in Echtzeit
@@ -18,7 +20,7 @@ INTERFACE="auto"     # Netzwerkanschluss zum Roboter, z. B. eth0
 CONFIRM="yes"        # yes    vor dem Modus robot nachfragen
                      # no     sofort starten
 
-PYTHON="auto"        # auto   ../venv, sonst uv, sonst python3
+PYTHON="auto"        # auto   auf dem Roboter ../venv oder ../app, auf dem PC .venv
                      #        oder ein eigener Pfad, z. B. /usr/bin/python3
 
 # Tempo, Strecke, Winkel und Pausen stehen im .go2-Skript (siehe COMMANDS.md).
@@ -27,13 +29,20 @@ PYTHON="auto"        # auto   ../venv, sonst uv, sonst python3
 
 fail() { echo "start.bash: $*" >&2; exit 1; }
 
-[ $# -le 2 ] || fail "Aufruf: ./start.bash [Skript] [fast|dry|robot]"
+[ $# -le 2 ] || fail "Aufruf: ./start.bash [Skript|-i] [fast|dry|robot]"
 SCRIPT="${1:-$SCRIPT}"
 MODE="${2:-$MODE}"
 
 cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" || exit 1
 
-[ -f "${SCRIPT%.go2}.go2" ] || fail "Skript nicht gefunden: ${SCRIPT%.go2}.go2"
+if [ "$SCRIPT" = -i ]; then
+    script=()
+    task="nimmt gleich Befehle entgegen"
+else
+    [ -f "${SCRIPT%.go2}.go2" ] || fail "Skript nicht gefunden: ${SCRIPT%.go2}.go2"
+    script=("$SCRIPT")
+    task="führt gleich $SCRIPT aus"
+fi
 
 case "$MODE" in
     fast)  args=(--no-wait) ;;
@@ -46,7 +55,7 @@ case "$MODE" in
         [ -e "/sys/class/net/$INTERFACE" ] || fail "Anschluss nicht gefunden: $INTERFACE"
         args=(--interface "$INTERFACE")
         if [ "$CONFIRM" != no ]; then
-            echo "Der echte Roboter führt gleich $SCRIPT aus (Anschluss $INTERFACE)."
+            echo "Der echte Roboter $task (Anschluss $INTERFACE)."
             read -r -p "Platz frei und Not-Halt bereit? [j/N] " answer
             [[ "$answer" == [jJ] ]] || fail "Abgebrochen, nichts gesendet."
         fi ;;
@@ -59,14 +68,16 @@ unset LD_LIBRARY_PATH PYTHONPATH CYCLONEDDS_URI
 if [ "$PYTHON" = auto ]; then
     if [ -x ../venv/bin/python ]; then
         PYTHON=../venv/bin/python
-    elif command -v uv >/dev/null; then
-        exec uv run go2com "$SCRIPT" "${args[@]}"
-    else
+    elif [ -d ../app ]; then
         PYTHON=python3
+    elif [ -x .venv/bin/python ]; then  # nicht `uv run`, das würde Pakete nachladen
+        PYTHON=.venv/bin/python
+    else
+        fail "Go2Com ist noch nicht eingerichtet. Auf dem Roboter: ./install.bash, auf dem PC: uv sync"
     fi
 fi
 
 # exec: Strg+C, kill und das Ende der SSH-Verbindung erreichen Go2Com direkt.
 # ../app enthält auf dem Roboter lark, falls es dort nicht in ../venv liegt.
 export PYTHONPATH="$PWD/src:$PWD/../app"
-exec "$PYTHON" -c 'import sys; from go2com import main; sys.exit(main())' "$SCRIPT" "${args[@]}"
+exec "$PYTHON" -c 'import sys; from go2com import main; sys.exit(main())' "${script[@]}" "${args[@]}"

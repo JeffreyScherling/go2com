@@ -61,14 +61,42 @@ changed, e.g. `set slow_speed 0.15` or `set slow_turn 10`.
 | `show turn speed` | show the turning speed and its limits |
 | `# text` | comment |
 
-## Command Line
+## Interactive Mode
+
+Only at the prompt, not in scripts:
 
 | Command | Effect |
 |---|---|
-| `uv run go2com demo` | dry run in real time |
-| `uv run go2com demo --no-wait` | dry run without waiting times |
-| `uv run go2com demo --interface enp3s0` | run on the real robot |
-| `./start.bash` | start with the settings at the top of `start.bash` (preset: `demo`, `fast`) |
-| `./start.bash demo fast` | script and mode for this call: `fast` (no waiting times), `dry` (real time), `robot` (moves the real robot, asks first) |
+| `exit`, `quit` or Ctrl+D | end the session, the robot stays in its posture |
+| Ctrl+C | stop the robot and continue |
+
+## Starting
+
+| Start | Meaning |
+|---|---|
+| `uv run go2com demo` | run a script, dry run in real time |
+| `uv run go2com demo --no-wait` | run a script, dry run without waiting times |
+| `uv run go2com demo --interface enp3s0` | run a script, **moves the real robot** |
+| `uv run go2com` | interactive mode, dry run; also with `--no-wait` or `--interface enp3s0` |
+| `./start.bash` | use the settings at the top of `start.bash` (preset: `demo`, `fast`) |
+| `./start.bash demo fast` | run a script, dry run without waiting times |
+| `./start.bash demo dry` | run a script, dry run in real time |
+| `./start.bash demo robot` | run a script, **moves the real robot**, asks first |
+| `./start.bash -i fast` | interactive mode, dry run without waiting times; also with `dry` |
+| `./start.bash -i robot` | interactive mode, **moves the real robot**, asks first |
+
+The settings of `start.bash` are explained in [README.md](README.md#starting-with-startbash).
+
+## Setting Up
+
+| Command | Effect |
+|---|---|
+| `uv sync` | set up Go2Com on the PC |
+| `./install.bash` | set up Go2Com on the robot, every step only after confirmation with `j` |
+
+## Testing and Building
+
+| Command | Effect |
+|---|---|
 | `uv run pytest` | run all tests |
 | `uv build` | build the package |
