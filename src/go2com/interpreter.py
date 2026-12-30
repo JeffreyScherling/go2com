@@ -27,7 +27,8 @@ class ScriptError(Exception):
     """Das Skript ist syntaktisch richtig, aber so nicht ausführbar."""
 
 
-def _limit(value):
+def _round(value):
+    """Tempo und Winkel haben höchstens zwei Nachkommastellen."""
     return round(float(value), 2)
 
 
@@ -105,7 +106,7 @@ class Go2Interpreter(Interpreter):
         self.delay = self._limit_pause(tree.children[0])
 
     def set_angle(self, tree):
-        self.angle = float(tree.children[0])
+        self.angle = _round(tree.children[0])
 
     # Mit Zahl den Wert der Stufe ändern, ohne Zahl mit diesem Tempo fahren
     def level(self, tree):
@@ -123,7 +124,7 @@ class Go2Interpreter(Interpreter):
         if value is None:
             self._set_speed(tree, self.slowest)
         else:
-            self.slowest = _limit(value)
+            self.slowest = _round(value)
             self._set_speed(tree, self.speed)
 
     def max_speed(self, tree):
@@ -131,7 +132,7 @@ class Go2Interpreter(Interpreter):
         if value is None:
             self._set_speed(tree, self.fastest)
         else:
-            self.fastest = _limit(value)
+            self.fastest = _round(value)
             self._set_speed(tree, self.speed)
 
     def slower(self, tree):
@@ -155,7 +156,7 @@ class Go2Interpreter(Interpreter):
     @with_delay
     def turn(self, tree):
         side, angle = tree.children
-        angle = self.angle if angle is None else float(angle)
+        angle = self.angle if angle is None else _round(angle)
         w = YAW_SPEED if side.lower() == "left" else -YAW_SPEED
         seconds = math.radians(angle) / YAW_SPEED  # Winkel nur ungefähr
         if seconds > MAX_DURATION:
@@ -177,7 +178,7 @@ class Go2Interpreter(Interpreter):
         self.speed = self._limit_speed(tree, value)
 
     def _limit_speed(self, tree, value):
-        value = round(value, 2)
+        value = _round(value)
         limited = max(self.slowest, min(value, self.fastest))
         if limited != value:
             print(f"Warnung: Zeile {tree.meta.line} falsch konfiguriert: Tempo "
@@ -194,9 +195,9 @@ class Go2Interpreter(Interpreter):
     def _drive(self, vx, vy, vyaw, seconds):
         # Move regelmäßig nachsenden, danach stoppen; bei Abbruch stoppt run()
         end = self.clock.monotonic() + seconds
-        while self.clock.monotonic() < end:
+        while (rest := end - self.clock.monotonic()) > 0.001:
             self.robot.move(vx, vy, vyaw)
-            self.clock.sleep(0.1)
+            self.clock.sleep(min(0.1, rest))  # genau enden, nicht im 0,1-s-Raster
         self.robot.stop()
 
 
@@ -239,12 +240,12 @@ class ScriptCheck(Interpreter):
 
     def min_speed(self, tree):
         if tree.children[0] is not None:
-            self.slowest = _limit(tree.children[0])
+            self.slowest = _round(tree.children[0])
             self._check_limits(tree)
 
     def max_speed(self, tree):
         if tree.children[0] is not None:
-            self.fastest = _limit(tree.children[0])
+            self.fastest = _round(tree.children[0])
             self._check_limits(tree)
 
     def _check_limits(self, tree):

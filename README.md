@@ -94,7 +94,8 @@ These do not move the robot and always start with `set`.
 | `show speed` | print the current, minimum and maximum speed |
 | `# text` | comment |
 
-Commands are not case-sensitive.
+Commands are not case-sensitive. Speeds and angles can have up to two decimal places
+(`set speed 0.25`, `turn left 45.25 deg`), further digits are rounded.
 
 ### Details
 

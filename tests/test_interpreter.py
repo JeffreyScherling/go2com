@@ -37,6 +37,8 @@ def test_motion_direction_and_final_stop(go2, client, command, velocity):
 
 @pytest.mark.parametrize("script, speed", [
     ("set speed 0.2", 0.2),
+    ("set speed 0.25", 0.25),
+    ("set speed 0.254", 0.25),  # auf zwei Stellen gerundet
     ("set speed 9", 0.4),
     ("set speed 0", 0.1),
     ("set speed fast set speed normal", 0.3),
@@ -55,23 +57,26 @@ def test_speed_and_limits(go2, client, script, speed):
     assert client.calls[1] == ("Move", speed, 0, 0)
 
 
-# Bewegungen enden im 0.1-s-Raster, daher die Toleranz
 @pytest.mark.parametrize("script, seconds", [
     ("move forward 1.5 m", 5.0),
     ("set distance 0.6 m move forward", 2.0),
-    ("turn left 90 deg", 3.14),
-    ("turn left 45°", 1.57),
-    ("set angle 45 deg turn right", 1.57),
+    ("turn left 90 deg", 3.1416),
+    ("turn left 45°", 1.5708),
+    ("turn left 45.25 deg", 1.5795),
+    ("turn left 45.254 deg", 1.5795),  # auf zwei Stellen gerundet
+    ("set angle 45 deg turn right", 1.5708),
+    ("set angle 45.25 deg turn right", 1.5795),
+    ("set speed 0.25 move forward 1 m", 4.0),
 ])
 def test_motion_duration(go2, clock, script, seconds):
     run(f"balance stand {script}", go2)  # balance stand dauert 1 s
-    assert clock.now == pytest.approx(1 + seconds, abs=0.11)
+    assert clock.now == pytest.approx(1 + seconds, abs=0.0005)
 
 
 @pytest.mark.parametrize("script", ["move forward 100 m", "turn left 360 deg"])
 def test_motion_is_limited_with_warning(go2, clock, capsys, script):
     run(f"balance stand {script}", go2)
-    assert clock.now == pytest.approx(1 + 10, abs=0.11)
+    assert clock.now == pytest.approx(1 + 10, abs=0.0005)
     assert "Warnung" in capsys.readouterr().out
 
 
