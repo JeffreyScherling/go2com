@@ -71,6 +71,7 @@ These do not move the robot.
 | Command | Effect | Default |
 |---|---|---|
 | `set speed 0.3` | speed, 0.1 to 0.5 m/s | 0.3 m/s |
+| `set speed normal` | back to the default speed of 0.3 m/s | |
 | `slow`, `fast` | speed 0.2 or 0.4 m/s | |
 | `slower`, `faster` | change the speed by 0.1 m/s | |
 | `set distance 1 m` | default distance | 1 m |

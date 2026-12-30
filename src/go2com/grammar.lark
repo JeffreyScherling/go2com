@@ -8,6 +8,7 @@ start: statement*
           | "stop"i                         -> stop
           | "hello"i                        -> hello
           | "set"i "speed"i NUMBER          -> set_speed
+          | "set"i "speed"i "normal"i       -> normal
           | "set"i "distance"i NUMBER "m"i  -> set_distance
           | "set"i "delay"i NUMBER "s"i     -> set_delay
           | "set"i "angle"i NUMBER ("deg"i|"°") -> set_angle

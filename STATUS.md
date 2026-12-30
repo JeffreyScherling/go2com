@@ -2,7 +2,7 @@
 
 As of: 2026-12-30, version 0.1.0
 
-Go2Com works completely in the dry run, all 108 tests pass.
+Go2Com works completely in the dry run, all 110 tests pass.
 **The code has not been tested on the real robot yet.**
 
 ## Done

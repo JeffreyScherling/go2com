@@ -98,6 +98,9 @@ class Go2Interpreter(Interpreter):
     def set_angle(self, tree):
         self.angle = float(tree.children[0])
 
+    def normal(self, tree):
+        self._set_speed(DEFAULT_SPEED)
+
     def slow(self, tree):
         self._set_speed(SLOW)
 
