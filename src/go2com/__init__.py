@@ -34,7 +34,9 @@ def main():
             signal.signal(s, _terminate)
 
     try:
-        path = args.script.removesuffix(EXTENSION) + EXTENSION
+        path = args.script  # ohne removesuffix(), das gibt es erst ab Python 3.9
+        if not path.endswith(EXTENSION):
+            path += EXTENSION
         source = Path(path).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as e:
         print(f"Skript nicht lesbar: {e}", file=sys.stderr)
