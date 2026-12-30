@@ -59,6 +59,7 @@ class Go2Interpreter(Interpreter):
         self.clock = clock or time
         self.speed = DEFAULT_SPEED
         self.slowest, self.fastest = MIN_SPEED, MAX_SPEED
+        self.levels = {"slow": SLOW, "normal": DEFAULT_SPEED, "fast": FAST}
         self.distance = DEFAULT_DISTANCE
         self.angle = DEFAULT_ANGLE
         self.delay = 0.0  # s, ohne `set delay` keine Pause
@@ -106,14 +107,15 @@ class Go2Interpreter(Interpreter):
     def set_angle(self, tree):
         self.angle = float(tree.children[0])
 
-    def normal(self, tree):
-        self._set_speed(tree, DEFAULT_SPEED)
+    # Mit Zahl den Wert der Stufe ändern, ohne Zahl mit diesem Tempo fahren
+    def level(self, tree):
+        value, = tree.children
+        if value is None:
+            self._set_speed(tree, self.levels[tree.data])
+        else:
+            self.levels[tree.data] = self._limit_speed(tree, float(value))
 
-    def slow(self, tree):
-        self._set_speed(tree, SLOW)
-
-    def fast(self, tree):
-        self._set_speed(tree, FAST)
+    slow = normal = fast = level
 
     # Mit Zahl die Grenze ändern, ohne Zahl mit diesem Tempo fahren
     def min_speed(self, tree):
@@ -172,12 +174,16 @@ class Go2Interpreter(Interpreter):
 
     def _set_speed(self, tree, value):
         """Einzige Stelle, die das Tempo setzt: immer zwischen min und max."""
+        self.speed = self._limit_speed(tree, value)
+
+    def _limit_speed(self, tree, value):
         value = round(value, 2)
-        self.speed = max(self.slowest, min(value, self.fastest))
-        if self.speed != value:
+        limited = max(self.slowest, min(value, self.fastest))
+        if limited != value:
             print(f"Warnung: Zeile {tree.meta.line} falsch konfiguriert: Tempo "
                   f"{value:g} m/s liegt nicht zwischen min. {self.slowest:g} und "
-                  f"max. {self.fastest:g} m/s. Es gilt {self.speed:g} m/s.")
+                  f"max. {self.fastest:g} m/s. Es gilt {limited:g} m/s.")
+        return limited
 
     def _limit_pause(self, value):
         seconds = float(value)

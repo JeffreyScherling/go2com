@@ -71,9 +71,10 @@ These do not move the robot and always start with `set`.
 | Command | Effect | Default |
 |---|---|---|
 | `set speed 0.3` | speed within the limits (0.1 to 0.4 m/s unless changed) | 0.3 m/s |
-| `set speed slow` | 0.2 m/s | |
-| `set speed normal` | 0.3 m/s | |
-| `set speed fast` | 0.4 m/s | |
+| `set speed slow` | drive at the `slow` speed | 0.2 m/s |
+| `set speed normal` | drive at the `normal` speed | 0.3 m/s |
+| `set speed fast` | drive at the `fast` speed | 0.4 m/s |
+| `set speed slow 0.15` | change the value of `slow`, also `normal` and `fast` | |
 | `set speed min` | drive at the lower limit | |
 | `set speed max` | drive at the upper limit | |
 | `set speed min 0.05` | change the lower limit | 0.1 m/s |

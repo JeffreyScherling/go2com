@@ -104,6 +104,9 @@ def test_pauses(go2, clock, script, seconds):
     ("set speed max 0.8\nset speed 1",
      "Zeile 2 falsch konfiguriert: Tempo 1 m/s liegt nicht zwischen "
      "min. 0.1 und max. 0.8 m/s. Es gilt 0.8 m/s."),
+    ("set speed fast 0.7",
+     "Zeile 1 falsch konfiguriert: Tempo 0.7 m/s liegt nicht zwischen "
+     "min. 0.1 und max. 0.4 m/s. Es gilt 0.4 m/s."),
     ("set speed max 0.2",
      "Zeile 1 falsch konfiguriert: Tempo 0.3 m/s liegt nicht zwischen "
      "min. 0.1 und max. 0.2 m/s. Es gilt 0.2 m/s."),
@@ -156,6 +159,28 @@ def test_show_speed_only_prints(go2, client, clock, capsys, script, speed):
 def test_speed_limits_can_be_changed(go2, client, script, speed):
     run(f"balance stand {script} move forward 0.1 m", go2)
     assert client.calls[1] == ("Move", speed, 0, 0)
+
+
+@pytest.mark.parametrize("script, speed", [
+    ("set speed slow 0.15 set speed slow", 0.15),
+    ("set speed normal 0.25 set speed normal", 0.25),
+    ("set speed fast 0.35 set speed fast", 0.35),
+    ("set speed slow 0.15", 0.3),  # ändert nur die Stufe
+    ("set speed slow 0.15 set speed fast", 0.4),
+    ("set speed max 0.8 set speed fast 0.7 set speed fast", 0.7),
+    ("set speed fast 0.7 set speed fast", 0.4),
+    ("set speed slow 0 set speed slow", 0.1),
+    ("set speed max 0.8 set speed fast 0.7 set speed max 0.5 set speed fast", 0.5),
+])
+def test_speed_levels_can_be_changed(go2, client, script, speed):
+    run(f"balance stand {script} move forward 0.1 m", go2)
+    assert client.calls[1] == ("Move", speed, 0, 0)
+
+
+def test_speed_levels_apply_to_one_script_only(go2, client):
+    run("set speed fast 0.35", go2)
+    run("balance stand set speed fast move forward 0.1 m", go2)
+    assert client.calls[1] == ("Move", 0.4, 0, 0)
 
 
 def test_speed_limits_apply_to_one_script_only(go2, capsys):
