@@ -44,7 +44,7 @@ Zusammenhänge, die man leicht übersieht:
 
 ## Tests
 
-`tests/conftest.py` ersetzt in jedem Test automatisch die Uhr (`FakeClock`) und das SDK (`FakeSportClient`). Tests warten daher nie wirklich und bewegen nie einen Roboter. `client.calls` zeichnet die SDK-Aufrufe auf, `client.codes` simuliert Fehlercodes, `clock.interrupt_at` löst ein Signal aus. `balance stand` kostet am simulierten `Go2Robot` 1 s, was Zeittests berücksichtigen müssen.
+Uhr und SDK sind in jedem Test automatisch ersetzt, Tests bewegen nie einen Roboter. Die Testregeln stehen in `.claude/rules/tests.md`.
 
 ## Abhängigkeiten und Git
 
