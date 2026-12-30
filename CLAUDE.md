@@ -44,7 +44,7 @@ Easy to miss:
 ## Rules
 
 - One Go2Com command triggers at most one Go2 command. Exception: `move` and `turn` end with `StopMove`.
-- Keep the duration limit (`MAX_DURATION`; for movements only a script replaces it, via `set range_speed`/`range_turn`) and the default speed limits (`MIN_SPEED`, `MAX_SPEED`, `MIN_TURN_SPEED`, `MAX_TURN_SPEED`; only a script changes them, via `set min_speed`/`max_speed` and `set min_turn`/`max_turn` with a number) and report limiting as a warning. No jumps or flips without asking first.
+- Keep the pause limit (`MAX_DURATION`), the default ranges (`RANGE_MOVE`, `RANGE_TURN`; only a script changes them, via `set range_move`/`range_turn`) and the default speed limits (`MIN_SPEED`, `MAX_SPEED`, `MIN_TURN_SPEED`, `MAX_TURN_SPEED`; only a script changes them, via `set min_speed`/`max_speed` and `set min_turn`/`max_turn` with a number) and report limiting as a warning. No jumps or flips without asking first.
 - Add new commands to the grammar, `Go2Interpreter` and, if needed, both robot classes; if they change the posture, also to `ScriptCheck`. Update `FakeSportClient` and the command tables in the README as well, and test in a dry run.
 - The code has not been tested on the real robot yet, including whether it walks after `rise sit` without another `balance stand`.
 

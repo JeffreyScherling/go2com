@@ -60,7 +60,7 @@ def test_speed_and_limits(go2, client, script, speed):
 
 
 @pytest.mark.parametrize("script, seconds", [
-    ("move forward 1.5 m", 5.0),
+    ("set range_move 2 m move forward 1.5 m", 5.0),
     ("set distance 0.6 m move forward", 2.0),
     ("turn left 90 deg", 5.0),
     ("turn left 45°", 2.5),
@@ -75,10 +75,12 @@ def test_motion_duration(go2, clock, script, seconds):
     assert clock.now == pytest.approx(1 + seconds, abs=0.0005)
 
 
-@pytest.mark.parametrize("script", ["move forward 100 m", "turn left 360 deg"])
-def test_motion_is_limited_with_warning(go2, clock, capsys, script):
+@pytest.mark.parametrize("script, seconds", [
+    ("move forward 100 m", 10 / 3), ("turn left 360 deg", 5),
+])
+def test_motion_is_limited_with_warning(go2, clock, capsys, script, seconds):
     run(f"balance stand {script}", go2)
-    assert clock.now == pytest.approx(1 + 10, abs=0.0005)
+    assert clock.now == pytest.approx(1 + seconds, abs=0.0005)
     assert "Warnung" in capsys.readouterr().out
 
 
@@ -235,16 +237,16 @@ def test_turn_speed_does_not_change_walking_speed(go2, client):
     assert client.calls[1] == ("Move", 0.3, 0, 0)
 
 
-def test_slow_turn_is_limited_with_warning(go2, clock, capsys):
-    run("balance stand set turn speed 6 deg/s turn left 180 deg", go2)
-    assert clock.now == pytest.approx(1 + 10, abs=0.0005)
-    assert "180 Grad gekürzt auf 60 Grad" in capsys.readouterr().out
+def test_slow_turn_reaches_its_angle(go2, clock, capsys):
+    run("balance stand set turn speed 6 deg/s turn left 90 deg", go2)
+    assert clock.now == pytest.approx(1 + 15, abs=0.0005)
+    assert capsys.readouterr().out == ""
 
 
 @pytest.mark.parametrize("script", [
     "set min_turn 0 deg/s", "set max_turn 5 deg/s",
     "set min_turn 40 deg/s", "set speed step 0", "set speed step 0.001",
-    "set range_speed 0 m", "set range_turn 0 deg",
+    "set range_move 0 m", "set range_turn 0 deg",
 ])
 def test_impossible_turn_limits_or_step_prevent_any_command(go2, client, script):
     with pytest.raises(ScriptError):
@@ -254,22 +256,25 @@ def test_impossible_turn_limits_or_step_prevent_any_command(go2, client, script)
 
 # Dauer ohne die 1 s von balance stand
 @pytest.mark.parametrize("script, seconds, warning", [
-    ("set range_speed 2 m move forward 1.5 m", 5, None),
-    ("set range_speed 2 m move forward 2 m", 20 / 3, None),
-    ("set range_speed 2 m move left 3 m", 20 / 3, "3 m gekürzt auf 2 m (range_speed)"),
-    ("set range_speed 0.6 m move forward", 2, "1 m gekürzt auf 0.6 m (range_speed)"),
-    ("set range_speed 6 m move forward 6 m", 20, None),  # ersetzt die 10 s
-    ("set range_speed 6 m move forward 9 m", 20, "9 m gekürzt auf 6 m (range_speed)"),
-    ("move forward 9 m", 10, "9 m gekürzt auf 3 m (höchstens 10 s)"),
+    ("set range_move 2 m move forward 1.5 m", 5, None),
+    ("set range_move 2 m move forward 2 m", 20 / 3, None),
+    ("set range_move 2 m move left 3 m", 20 / 3, "3 m gekürzt auf 2 m (range_move)"),
+    ("set range_move 0.6 m move forward", 2, "1 m gekürzt auf 0.6 m (range_move)"),
+    ("set range_move 6 m move forward 6 m", 20, None),  # auch länger als 10 s
+    ("set range_move 6 m move forward 9 m", 20, "9 m gekürzt auf 6 m (range_move)"),
+    ("move forward 1 m", 10 / 3, None),
+    ("move forward 1.01 m", 10 / 3, "1.01 m gekürzt auf 1 m (range_move)"),
+    ("set distance 2 m move forward", 10 / 3, "2 m gekürzt auf 1 m (range_move)"),
     ("set range_turn 45.5 deg turn left 40 deg", 40 / 18, None),
     ("set range_turn 45.5° turn right", 45.5 / 18,
      "90 Grad gekürzt auf 45.5 Grad (range_turn)"),
     ("set range_turn 360 deg turn left 360 deg", 20, None),
     ("set range_turn 360 deg turn left 720 deg", 20,
      "720 Grad gekürzt auf 360 Grad (range_turn)"),
-    ("turn left 360 deg", 10, "360 Grad gekürzt auf 180 Grad (höchstens 10 s)"),
-    ("set range_speed 6 m turn left 360 deg", 10,
-     "360 Grad gekürzt auf 180 Grad (höchstens 10 s)"),
+    ("turn left 90 deg", 5, None),
+    ("turn left 90.01 deg", 5, "90.01 Grad gekürzt auf 90 Grad (range_turn)"),
+    ("set range_move 6 m turn left 360 deg", 5,
+     "360 Grad gekürzt auf 90 Grad (range_turn)"),
 ])
 def test_range(go2, client, clock, capsys, script, seconds, warning):
     run(f"balance stand {script}", go2)
@@ -280,7 +285,7 @@ def test_range(go2, client, clock, capsys, script, seconds, warning):
 
 
 def test_range_applies_to_each_movement(go2, clock, capsys):
-    run("balance stand set range_speed 1.5 m repeat 3 { move forward 1.5 m }", go2)
+    run("balance stand set range_move 1.5 m repeat 3 { move forward 1.5 m }", go2)
     assert clock.now - 1 == pytest.approx(15, abs=0.002)
     assert capsys.readouterr().out == ""
 
@@ -332,7 +337,7 @@ def test_nested_repeat(go2, client):
     "stand up jump", "stand up repeat 2 { stop", "stand up move forward -1 m",
     # Einstellungen nur mit `set` davor
     "stand up set speed slow", "stand up set turn speed min", "stand up slow_speed",
-    "stand up set range_speed", "stand up set range_turn 90 m",
+    "stand up set range_move", "stand up set range_speed 1 m", "stand up set range_turn 90 m",
     "stand up set slow_turn 20", "stand up set slow_speed 20 deg/s",
     "stand up slow", "stand up normal", "stand up fast",
     "stand up slower", "stand up faster", "stand up min", "stand up max", "stand up speed 0.3",

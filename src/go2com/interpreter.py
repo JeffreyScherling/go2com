@@ -22,7 +22,8 @@ TURN_SPEED = 18.0    # Grad/s, also 90 Grad in 5 s
 SLOW_TURN, FAST_TURN = 12.0, 24.0
 MIN_TURN_SPEED, MAX_TURN_SPEED = 6.0, 36.0  # Startwerte, im Skript änderbar
 DEFAULT_ANGLE = 90.0  # Grad
-MAX_DURATION = 10.0  # s pro Befehl, bei Bewegungen durch range_* ersetzbar
+RANGE_MOVE, RANGE_TURN = 1.0, 90.0  # m bzw. Grad pro Befehl, im Skript änderbar
+MAX_DURATION = 10.0  # s pro Pause
 
 
 class ScriptError(Exception):
@@ -74,8 +75,7 @@ class Go2Interpreter(Interpreter):
         self.speed = DEFAULT_SPEED
         self.slowest, self.fastest = MIN_SPEED, MAX_SPEED
         self.step = STEP
-        self.max_distance = None  # m, ohne `set range_speed` gilt MAX_DURATION
-        self.max_angle = None  # Grad, ohne `set range_turn` gilt MAX_DURATION
+        self.max_distance, self.max_angle = RANGE_MOVE, RANGE_TURN
         self.turn_rate = TURN_SPEED
         self.turn_slowest, self.turn_fastest = MIN_TURN_SPEED, MAX_TURN_SPEED
         self.levels = {
@@ -171,7 +171,7 @@ class Go2Interpreter(Interpreter):
     def speed_step(self, tree):
         self.step = _round(tree.children[0])
 
-    def range_speed(self, tree):
+    def range_move(self, tree):
         self.max_distance = _round(tree.children[0])
 
     def range_turn(self, tree):
@@ -209,7 +209,7 @@ class Go2Interpreter(Interpreter):
         v = self.speed
         vx, vy = {"forward": (v, 0), "backward": (-v, 0),
                   "left": (0, v), "right": (0, -v)}[direction.lower()]
-        distance = self._limit_way(tree, distance, v, self.max_distance, "m")
+        distance = self._limit_way(tree, distance, self.max_distance, "m")
         self._drive(vx, vy, 0, distance / v)  # ohne Rückmeldung nur ungefähr
 
     @with_delay
@@ -218,7 +218,7 @@ class Go2Interpreter(Interpreter):
         angle = self.angle if angle is None else _round(angle)
         rate = round(math.radians(self.turn_rate), 5)  # rad/s
         w = rate if side.lower() == "left" else -rate
-        angle = self._limit_way(tree, angle, self.turn_rate, self.max_angle, "Grad")
+        angle = self._limit_way(tree, angle, self.max_angle, "Grad")
         self._drive(0, 0, w, math.radians(angle) / rate)  # Winkel nur ungefähr
 
     def wait(self, tree):
@@ -244,15 +244,12 @@ class Go2Interpreter(Interpreter):
         return _clamp(tree, "Drehtempo", "Grad/s", value,
                       self.turn_slowest, self.turn_fastest)
 
-    def _limit_way(self, tree, way, speed, limit, unit):
-        """Strecke oder Winkel auf range_* begrenzen, ohne range_* auf 10 s."""
-        reason = "range_speed" if unit == "m" else "range_turn"
-        if limit is None:
-            limit = round(speed * MAX_DURATION, 2)
-            reason = f"höchstens {MAX_DURATION:g} s"
+    @staticmethod
+    def _limit_way(tree, way, limit, unit):
+        """Strecke oder Winkel auf range_move bzw. range_turn begrenzen."""
         if way > limit:
             print(f"Warnung: Zeile {tree.meta.line}: {way:g} {unit} gekürzt auf "
-                  f"{limit:g} {unit} ({reason})")
+                  f"{limit:g} {unit} (range_{tree.data})")
         return min(way, limit)
 
     def _limit_pause(self, value):
@@ -333,12 +330,12 @@ class ScriptCheck(Interpreter):
             raise ScriptError(f"Zeile {tree.meta.line}: Die Schrittweite muss "
                               "mindestens 0.01 m/s sein.")
 
-    def range_speed(self, tree):
+    def range_move(self, tree):
         if _round(tree.children[0]) == 0:
             raise ScriptError(f"Zeile {tree.meta.line}: `{tree.data}` muss "
                               "mindestens 0.01 sein.")
 
-    range_turn = range_speed
+    range_turn = range_move
 
     def _check_turn_limits(self, tree):
         self._check_limits(tree, "Drehtempogrenzen", "Grad/s",

@@ -2,7 +2,7 @@
 
 As of: 2026-12-30, version 0.1.0
 
-Go2Com works completely in the dry run, all 240 tests pass.
+Go2Com works completely in the dry run, all 244 tests pass.
 **The code has not been tested on the real robot yet.**
 
 ## Done
@@ -30,8 +30,9 @@ Go2Com works completely in the dry run, all 240 tests pass.
 - `normal_turn` is 18 deg/s, so 90 degrees take 5 s. The other turning levels have the
   same ratios as the walking levels: 6, 12 and 24 deg/s; the maximum is 36 deg/s. The
   limits are changeable like the speed limits.
-- A movement takes at most 10 s, unless the script sets `range_speed` (maximum distance)
-  or `range_turn` (maximum angle). They apply to each command and replace the 10 s.
+- A single `move` covers at most 1 m and a single `turn` at most 90 degrees. A script
+  changes this with `set range_move` and `set range_turn`. There is no time limit for
+  movements, only for pauses (10 s).
 - Settings are only changed with `set` in front (`set slow_speed`, not `slow_speed`).
 - License "version 3 or later" instead of version 3 only.
 - `.md` files are in English; program output, code comments and commit messages in German.
