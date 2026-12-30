@@ -171,6 +171,31 @@ environment and installs the SDK there.
 `cyclonedds` of ROS 2 out. If the connection test reports no error, the connection works. Only
 then let the robot stand up.
 
+**4. First test**, only after the connection test, with at least 2 m of free space around the
+robot and the remote control in your hand (emergency stop: hold L2 + B, according to MYBOTSHOP):
+
+    ./start.bash -i robot
+
+First only the posture. Wait after every line until the robot has finished:
+
+```
+go2> stand up
+go2> lay down
+```
+
+If that works, a short movement:
+
+```
+go2> stand up
+go2> balance stand
+go2> move forward 0.3
+go2> lay down
+go2> exit
+```
+
+Ctrl+C stops a movement. If the robot stands but does not walk, the program does not notice it.
+After that, continue with the script from "Robot Test" in [STATUS.md](STATUS.md).
+
 After changes to Go2Com, commit them, then repeat step 1. This overwrites `start.bash` and the
 scripts of the same name on the robot. The folders `dds`, `venv` and `app` in `~/go2` are
 needed at every start.
