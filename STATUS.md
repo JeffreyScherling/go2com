@@ -1,16 +1,16 @@
 # Status
-2026_12_30 0e6e21c
+2026_12_30 a6f8dca
 
 As of: 2026-12-30, version 0.1.0
 
-Go2Com works completely in the dry run, all 251 tests pass.
+Go2Com works completely in the dry run, all 264 tests pass.
 **The code has not been tested on the real robot yet.**
 
 ## Done
 
 - All commands from `COMMANDS.md`: posture, `move`, `turn`, speed, distance, angle,
   pauses, `repeat`
-- Check of posture and speed limits before the start
+- Check of posture and impossible values before the start
 - Stopping on errors, Ctrl+C, `kill` and a closed terminal (not on `kill -9`)
 - Warnings when a speed or movement is limited
 - Dry run without waiting times using `--no-wait`
@@ -25,7 +25,8 @@ Go2Com works completely in the dry run, all 251 tests pass.
   verified on the robot, see "Robot Test").
 - `set distance` and `set angle` are both the default and the maximum per command.
 - Speed limits, distance and angle have cautious defaults, but a script can change them without a
-  fixed upper bound. There is no time limit for movements and pauses.
+  fixed upper bound. There is no time limit for movements and pauses
+  (only pauses that Python cannot wait for are rejected).
 - `normal_turn` is chosen so that 90 degrees take 5 s. The levels from `min` to `fast`
   have the same ratios for `turn` as for `move`.
 - With a number, a speed level only changes its stored value, not the current speed.

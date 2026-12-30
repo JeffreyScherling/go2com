@@ -1,7 +1,8 @@
 # Commands
 
-All commands of Go2Com. Commands are not case-sensitive. Speeds and angles can
-have up to two decimal places, written with a point.
+All commands of Go2Com. Commands are not case-sensitive. Speeds, distances
+and angles can have up to two decimal places, written with a point. Distances and angles
+must be at least 0.01.
 
 Distances are in meters, angles in degrees, walking speeds in m/s, turning speeds in
 deg/s and pauses in seconds. Units are not written.

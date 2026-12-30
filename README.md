@@ -77,8 +77,8 @@ Ctrl+C, `kill` and closing the terminal stop the robot (`kill -9` does not).
 
 No command waits until the robot has finished its motion, pauses are only made with
 `wait`. Without a pause, the next command is sent immediately, even while the robot is
-still standing up. Therefore add a `wait` after every posture command and after `hello`.
-Starting values, not yet tested on the real robot:
+still standing up. Therefore add a `wait` after every posture command and after `hello`,
+except at the end of the script. Starting values, not yet tested on the real robot:
 
 | Command | Pause afterwards |
 |---|---|

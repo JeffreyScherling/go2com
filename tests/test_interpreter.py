@@ -254,9 +254,13 @@ def test_impossible_turn_limits_or_step_prevent_any_command(go2, client, script)
     ("set distance 2 move left 3", 20 / 3, "3 m gekürzt auf 2 m (set distance)"),
     ("set distance 0.6 move forward", 2, None),
     ("set distance 0.6 move forward 1", 2, "1 m gekürzt auf 0.6 m (set distance)"),
-    ("set distance 6 move forward 6", 20, None),  # auch länger als 10 s
+    ("set distance 6 move forward 6", 20, None),
     ("set distance 6 move forward 9", 20, "9 m gekürzt auf 6 m (set distance)"),
     ("move forward 1", 10 / 3, None),
+    # Strecke und Winkel werden überall auf zwei Stellen gerundet
+    ("set distance 1.234 move forward 1.234", 1.23 / 0.3, None),
+    ("set angle 45.254 turn left 45.254", 45.25 / 18, None),
+    ("move forward 0.014", 0.01 / 0.3, None),
     ("move forward 1.01", 10 / 3, "1.01 m gekürzt auf 1 m (set distance)"),
     ("set distance 2 move forward", 20 / 3, None),  # gilt auch ohne Zahl
     ("set angle 45.5 turn left 40", 40 / 18, None),
@@ -307,6 +311,20 @@ def test_speed_limits_apply_to_one_script_only(go2, capsys):
 def test_impossible_limits_prevent_any_command(go2, client, script):
     with pytest.raises(ScriptError, match="Tempogrenzen"):
         run(f"stand up {script}", go2)
+    assert client.calls == []
+
+
+@pytest.mark.parametrize("script, message", [
+    ("move forward 0", "Zeile 2: Strecke und Winkel"),
+    ("move left 0.004", "Zeile 2: Strecke und Winkel"),
+    ("turn left 0", "Zeile 2: Strecke und Winkel"),
+    ("turn right 0.004", "Zeile 2: Strecke und Winkel"),
+    ("wait 1e12", "Zeile 2: Die Pause ist zu lang"),
+    ("wait 1e999", "Zeile 2: Die Pause ist zu lang"),
+])
+def test_impossible_values_prevent_any_command(go2, client, script, message):
+    with pytest.raises(ScriptError, match=message):
+        run(f"stand up balance stand\n{script}", go2)
     assert client.calls == []
 
 
@@ -389,6 +407,10 @@ def test_failed_move_and_stop_reports_move(go2, client, capsys):
     ("lay down stand up move forward", "balance stand"),
     ("sit down balance stand move forward", "rise sit"),
     ("lay down rise sit move forward", "stand up"),
+    ("lay down sit down rise sit balance stand move forward", "stand up"),
+    ("sit down lay down rise sit balance stand move forward", "stand up"),
+    ("balance stand repeat 2 { move forward lay down sit down rise sit balance stand }",
+     "stand up"),
     ("sit down rise sit move forward", "balance stand"),
     ("stand up sit down rise sit move forward", "balance stand"),
     ("balance stand stand up move forward", "balance stand"),
@@ -411,6 +433,7 @@ def test_wrong_posture_prevents_any_command(go2, client, script, needed):
     "balance stand repeat 1 { move forward sit down }",
     "balance stand repeat 0 { sit down } move forward",
     "sit down repeat 2 { balance stand rise sit } move forward",
+    "lay down sit down stand up balance stand move forward",
     "repeat 3 { stand up balance stand move forward lay down }",
 ])
 def test_right_posture_allows_motion(go2, client, script):

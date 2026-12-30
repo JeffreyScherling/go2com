@@ -19,6 +19,7 @@ STEP = 0.1  # m/s
 # Gelten für `move` und `turn` ohne Zahl und zugleich als Höchstwert pro Befehl
 DEFAULT_DISTANCE = 1.0  # m
 DEFAULT_ANGLE = 90.0  # Grad
+LONGEST_WAIT = 1e9  # s, etwa 31 Jahre; viel mehr kann time.sleep() nicht
 
 
 class ScriptError(Exception):
@@ -26,7 +27,7 @@ class ScriptError(Exception):
 
 
 def _round(value):
-    """Tempo und Winkel haben höchstens zwei Nachkommastellen."""
+    """Tempo, Strecke und Winkel haben höchstens zwei Nachkommastellen."""
     return round(float(value), 2)
 
 
@@ -168,7 +169,7 @@ class Go2Interpreter(Interpreter):
 
     def move(self, tree):
         direction, distance = tree.children
-        distance = self.distance if distance is None else float(distance)
+        distance = self.distance if distance is None else _round(distance)
         v = self.walking.value
         vx, vy = {"forward": (v, 0), "backward": (-v, 0),
                   "left": (0, v), "right": (0, -v)}[direction.lower()]
@@ -210,7 +211,7 @@ class Go2Interpreter(Interpreter):
 
 
 class ScriptCheck(Interpreter):
-    """Prüft vorab Tempogrenzen und ob vor `move`/`turn` ein `balance stand` gilt.
+    """Prüft vorab die Haltung vor `move`/`turn` und alle unmöglichen Werte.
 
     Der Go2 meldet abgelehnte Move-Befehle nicht zurück. `balance stand` ist
     nach `stand up` nur einmal nötig und gilt auch nach `sit down`/`rise sit`.
@@ -225,7 +226,8 @@ class ScriptCheck(Interpreter):
         self.balanced, self.needed = False, None
 
     def sit_down(self, tree):
-        self.needed = "rise sit"
+        if self.needed is None:  # nach `lay down` bleibt `stand up` nötig
+            self.needed = "rise sit"
 
     def lay_down(self, tree):
         self.balanced, self.needed = False, "stand up"
@@ -243,6 +245,8 @@ class ScriptCheck(Interpreter):
         if missing:
             raise ScriptError(f"Zeile {tree.meta.line}: Vor `{tree.data}` "
                               f"fehlt `{missing}`.")
+        if tree.children[1] is not None:
+            self._check_way(tree, tree.children[1])
 
     turn = move
 
@@ -261,11 +265,20 @@ class ScriptCheck(Interpreter):
                               "mindestens 0.01 m/s sein.")
 
     def set_distance(self, tree):
-        if _round(tree.children[0]) == 0:
+        self._check_way(tree, tree.children[0])
+
+    set_angle = set_distance
+
+    @staticmethod
+    def _check_way(tree, way):
+        if _round(way) == 0:
             raise ScriptError(f"Zeile {tree.meta.line}: Strecke und Winkel "
                               "müssen mindestens 0.01 sein.")
 
-    set_angle = set_distance
+    def wait(self, tree):
+        if float(tree.children[0]) > LONGEST_WAIT:
+            raise ScriptError(f"Zeile {tree.meta.line}: Die Pause ist zu lang, "
+                              f"möglich sind höchstens {LONGEST_WAIT:.0f} s.")
 
     def repeat(self, tree):
         count, *body = tree.children

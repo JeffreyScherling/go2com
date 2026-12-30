@@ -30,7 +30,7 @@ No linter is set up.
 `main()` (`__init__.py`) → `run()` (`interpreter.py`) → robot class (`robot.py`)
 
 1. `run()` parses the whole script (`grammar.lark`, LALR). The grammar aliases (`-> stand_up`) are the method names in the Lark `Interpreter` classes.
-2. `ScriptCheck` walks the tree before anything moves and raises `ScriptError` if a posture command is missing before `move`/`turn` or the speed limits are impossible.
+2. `ScriptCheck` walks the tree before anything moves and raises `ScriptError` if a posture command is missing before `move`/`turn` or a value is impossible (speed limits, step, distance, angle, pause).
 3. `Go2Interpreter` executes, limits speed, distance and angle (constants at the top of the file) and calls `DryRunRobot` or `Go2Robot`. Both have the same methods. `Go2Robot` uses the `SportClient` from `unitree_sdk2_python`.
 
 Easy to miss:
