@@ -3,6 +3,9 @@
 All commands of Go2Com. Commands are not case-sensitive. Speeds and angles can
 have up to two decimal places, written with a point.
 
+Distances are in meters, angles in degrees, walking speeds in m/s and turning speeds in
+deg/s. These units are not written. Only pauses are written with `s`.
+
 ## Posture and Gestures
 
 | Command | Go2 command | Effect |
@@ -19,20 +22,20 @@ have up to two decimal places, written with a point.
 
 | Command | Effect | Default |
 |---|---|---|
-| `move forward 1 m` | also `backward`, `left`, `right` | distance from `set distance` |
-| `turn left 45 deg` | also `right` and `45°` | angle from `set angle` |
+| `move forward 1` | also `backward`, `left`, `right` | distance from `set distance` |
+| `turn left 45` | also `right` | angle from `set angle` |
 
 ## Settings
 
 | Command | Effect | Default |
 |---|---|---|
 | `set speed 0.25` | walking speed in m/s | 0.3 m/s |
-| `set turn speed 30 deg/s` | turning speed | 18 deg/s |
+| `set turn speed 30` | turning speed in deg/s | 18 deg/s |
 | `set speed slower` | one step slower | -0.1 m/s |
 | `set speed faster` | one step faster | +0.1 m/s |
 | `set speed step 0.05` | step of `slower` and `faster` | 0.1 m/s |
-| `set distance 1 m` | distance of `move` without a value, and maximum for every `move` | 1 m |
-| `set angle 90 deg` | angle of `turn` without a value, and maximum for every `turn` | 90 degrees |
+| `set distance 1` | distance of `move` without a value, and maximum for every `move` | 1 m |
+| `set angle 90` | angle of `turn` without a value, and maximum for every `turn` | 90 degrees |
 | `set delay 1 s` | pause after every robot command, at most 10 s | none |
 
 ## Speed Levels
@@ -46,7 +49,7 @@ have up to two decimal places, written with a point.
 | upper limit | `set max_speed` | 0.4 m/s | `set max_turn` | 36 deg/s |
 
 Without a value, the level applies from now on. With a value, only the level itself is
-changed, e.g. `set slow_speed 0.15` or `set slow_turn 10 deg/s`.
+changed, e.g. `set slow_speed 0.15` or `set slow_turn 10`.
 
 ## Flow and Display
 

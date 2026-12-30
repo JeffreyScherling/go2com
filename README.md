@@ -25,9 +25,9 @@ The tests use a simulated clock and a fake SDK, they never move a real robot.
 `demo.go2`:
 
 ```
-set distance 1 m
+set distance 1
 set delay 1 s
-set angle 90 deg
+set angle 90
 stand up
 balance stand         # required before walking, unlocks the motors
 move forward
@@ -53,7 +53,7 @@ and turning left. `Move` is resent every 0.1 s until the time is up, followed by
 angle divided by the turning speed. Distances and angles are therefore approximate.
 
 `set distance` and `set angle` apply to every `move` and `turn` without a value. They are
-also the maximum: `move forward 2 m` needs `set distance 2 m` or more beforehand. A
+also the maximum: `move forward 2` needs `set distance 2` or more beforehand. A
 warning is shown whenever a speed, a pause or a movement is limited.
 
 Walking and turning speed always stay between their min and max. If a command asks for

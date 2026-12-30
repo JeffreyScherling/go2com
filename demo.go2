@@ -1,7 +1,7 @@
 # Demo
-set distance 1 m
+set distance 1
 set delay 1 s
-set angle 90 deg
+set angle 90
 stand up
 balance stand         # vor dem Laufen nötig
 move forward

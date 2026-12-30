@@ -2,7 +2,7 @@
 
 As of: 2026-12-30, version 0.1.0
 
-Go2Com works completely in the dry run, all 247 tests pass.
+Go2Com works completely in the dry run, all 249 tests pass.
 **The code has not been tested on the real robot yet.**
 
 ## Done
@@ -29,6 +29,7 @@ Go2Com works completely in the dry run, all 247 tests pass.
   have the same ratios for `turn` as for `move`.
 - With a number, a speed level only changes its stored value, not the current speed.
 - Settings are only changed with `set` in front.
+- Distances, angles and speeds are written without a unit, pauses with `s`.
 - License "version 3 or later" instead of version 3 only.
 
 ## Open
@@ -55,7 +56,7 @@ stand up
 balance stand
 sit down
 rise sit
-move forward 0.3 m
+move forward 0.3
 lay down
 ```
 
