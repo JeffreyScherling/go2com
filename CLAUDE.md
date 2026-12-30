@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 Go2Com is a small command language (DSL) for the Unitree Go2 robot, written with Lark, managed with uv.
-Program output, code comments and commit messages are in German, the commands of the language in English.
+Program output, code comments and commit messages are in German, the commands of the language in English. Scripts end in `.go2`, `demo.go2` is the example.
 
 ## Current Status
 
@@ -31,7 +31,7 @@ No linter is set up.
 
 1. `run()` parses the whole script (`grammar.lark`, LALR). The grammar aliases (`-> stand_up`) are the method names in the Lark `Interpreter` classes.
 2. `ScriptCheck` walks the tree before anything moves and raises `ScriptError` if a posture command is missing before `move`/`turn` or the speed limits are impossible.
-3. `Go2Interpreter` executes, limits speed, distance, angle and pauses (constants at the top of the file) and calls `DryRunRobot` or `Go2Robot`. Both have the same methods.
+3. `Go2Interpreter` executes, limits speed, distance, angle and pauses (constants at the top of the file) and calls `DryRunRobot` or `Go2Robot`. Both have the same methods. `Go2Robot` uses the `SportClient` from `unitree_sdk2_python`.
 
 Easy to miss:
 
@@ -47,7 +47,8 @@ Easy to miss:
 - One Go2Com command triggers at most one Go2 command. Exception: `move` and `turn` end with `StopMove`.
 - Keep the pause limit (`MAX_DURATION`), the default ranges (`RANGE_MOVE`, `RANGE_TURN`) and the default speed limits (`min` and `max` in `SPEED_LEVELS` and `TURN_LEVELS`). Only a script changes ranges and speed limits. Report every limiting as a warning.
 - No jumps or flips without asking first.
-- Add new commands to the grammar, `Go2Interpreter` and, if needed, both robot classes; if they change the posture, also to `ScriptCheck`. Update `FakeSportClient` and the command tables in `Commands.md` as well, and test in a dry run.
+- Add new commands to the grammar, `Go2Interpreter` and, if needed, both robot classes; if they change the posture, also to `ScriptCheck`. Update `FakeSportClient` and the command tables in `COMMANDS.md` as well, and test in a dry run.
+- In scripts, set the pause once at the beginning with `set delay 1 s`.
 
 ## Tests
 

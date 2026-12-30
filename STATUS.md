@@ -7,7 +7,7 @@ Go2Com works completely in the dry run, all 244 tests pass.
 
 ## Done
 
-- All commands from `Commands.md`: posture, `move`, `turn`, speed, distance, angle,
+- All commands from `COMMANDS.md`: posture, `move`, `turn`, speed, distance, angle,
   pauses, `repeat`
 - Check of posture and speed limits before the start
 - Stopping on errors, Ctrl+C, `kill` and a closed terminal (not on `kill -9`)

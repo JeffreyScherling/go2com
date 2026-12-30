@@ -43,7 +43,7 @@ lay down
 ## Commands
 
 All commands with their effects and default values are listed in
-[Commands.md](Commands.md).
+[COMMANDS.md](COMMANDS.md).
 
 ### Details
 
@@ -67,36 +67,12 @@ something is missing, the program aborts before anything moves.
 
 Ctrl+C, `kill` and closing the terminal stop the robot (`kill -9` does not).
 
-## Context for AI Assistants
-
-Layout (in `src/go2com/`):
-- `grammar.lark`: grammar (LALR parser)
-- `interpreter.py`: Lark `Interpreter`, limits speed, distance and angle;
-  `Pace` manages speed, levels and limits for `move` and `turn`,
-  `ScriptCheck` checks posture and speed limits in advance
-- `robot.py`: `DryRunRobot` (output only) and `Go2Robot`
-  (`SportClient` from `unitree_sdk2_python`)
-- `__init__.py`: command line (`main`), dry run only without `--interface`
-
-`demo.go2` in the project folder is the example script.
-
-Rules:
-- Commands are in English, scripts end in `.go2`.
-- No command combinations for now: one Go2Com command triggers at most one Go2
-  command. Exception: `move` and `turn` end with `StopMove`.
-- Safety first: keep the default ranges and speed limits, only a script changes them
-  (`set range_move`/`range_turn`, `set min_speed`/`max_speed`, `set min_turn`/`max_turn`).
-  `StopMove` after every movement, no jumps or flips without asking first.
-- Add new commands to the grammar, the interpreter, `Commands.md` and, if needed, both
-  robot classes, and test them in a dry run.
-- In scripts, set the pause once at the beginning with `set delay 1 s`.
-
 ## Structure
 
     go2com/
     ├── pyproject.toml
     ├── README.md
-    ├── Commands.md
+    ├── COMMANDS.md
     ├── STATUS.md
     ├── CLAUDE.md
     ├── demo.go2
